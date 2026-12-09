@@ -1,0 +1,14 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  images: {
+    // Allows the devicon/simple-icons CDN used for the skill logos in Skills.tsx.
+    // Swap these for locally hosted SVGs whenever you get a chance — one less
+    // external dependency on a portfolio that's supposed to show off your work.
+    remotePatterns: [
+      { protocol: 'https', hostname: 'raw.githubusercontent.com' },
+    ],
+  },
+};
+
+export default nextConfig;

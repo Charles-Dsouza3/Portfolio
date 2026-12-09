@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Theme tokens ----------
+   Three themes, same token names, different values. Components reference
+   tokens (bg-ink, text-brass, ...) and never a literal hex, so switching
+   [data-theme] on <html> repaints the whole site with no re-render needed.
+   Values are "R G B" (space-separated) for Tailwind's <alpha-value> support.
+   Contrast-checked against WCAG AA (4.5:1 text, 3:1 large text) — see the
+   project notes for the actual ratios. */
+
+:root,
+[data-theme="blueprint"] {
+  --c-ink: 15 35 64;
+  --c-ink-deep: 10 26 48;
+  --c-paper: 243 238 224;
+  --c-paper-dim: 233 226 207;
+  --c-brass: 201 154 69;
+  --c-brass-bright: 224 181 99;
+  --c-oxblood: 154 74 63;
+  --c-on-ink: 236 228 208;
+  --c-on-ink-dim: 168 180 196;
+  --c-on-paper: 26 35 50;
+  --c-on-paper-dim: 91 86 71;
+  --grid-line: 201, 154, 69;
+  --grid-line-dim: 236, 228, 208;
+}
+
+[data-theme="terminal"] {
+  --c-ink: 5 18 11;
+  --c-ink-deep: 2 8 6;
+  --c-paper: 14 33 24;
+  --c-paper-dim: 19 42 30;
+  --c-brass: 54 227 143;
+  --c-brass-bright: 141 255 196;
+  --c-oxblood: 255 179 71;
+  --c-on-ink: 216 255 231;
+  --c-on-ink-dim: 121 181 150;
+  --c-on-paper: 201 247 221;
+  --c-on-paper-dim: 95 149 121;
+  --grid-line: 54, 227, 143;
+  --grid-line-dim: 141, 255, 196;
+}
+
+[data-theme="paper"] {
+  --c-ink: 246 241 228;
+  --c-ink-deep: 236 228 208;
+  --c-paper: 15 35 64;
+  --c-paper-dim: 10 26 48;
+  --c-brass: 112 74 10;
+  --c-brass-bright: 138 90 26;
+  --c-oxblood: 122 54 44;
+  --c-on-ink: 29 36 48;
+  --c-on-ink-dim: 92 104 120;
+  --c-on-paper: 236 228 208;
+  --c-on-paper-dim: 168 180 196;
+  --grid-line: 112, 74, 10;
+  --grid-line-dim: 29, 36, 48;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: rgb(var(--c-ink));
+  overflow-x: hidden;
+  transition: background-color 0.3s ease;
+}
+
+::selection {
+  background: rgb(var(--c-brass));
+  color: rgb(var(--c-ink-deep));
+}
+
+/* Static fallback grid, shown until the Three.js canvas (client-only) mounts
+   over it — see components/SceneBackground.tsx. Kept intentionally simple so
+   there's never a blank frame before the heavier scene loads in. */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(rgba(var(--grid-line), 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--grid-line), 0.09) 1px, transparent 1px);
+  background-size: 88px 88px;
+  pointer-events: none;
+  z-index: 0;
+  transition: background-image 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid rgb(var(--c-brass-bright));
+  outline-offset: 3px;
+}
+
+@layer components {
+  .wrap {
+    @apply max-w-sheet mx-auto px-5 sm:px-8 relative z-[2];
+  }
+  .eyebrow {
+    @apply font-mono text-[11px] tracking-[0.22em] uppercase text-brass flex items-center gap-2.5;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: rgb(var(--c-brass));
+    display: inline-block;
+  }
+  .sheet-divider {
+    @apply flex items-center gap-4 pt-16;
+  }
+  .sheet-num {
+    @apply font-mono text-[11px] tracking-wide text-brass whitespace-nowrap;
+  }
+  .sheet-title {
+    @apply font-serif font-medium text-[28px] whitespace-nowrap;
+  }
+  .sheet-rule {
+    @apply flex-1 h-px;
+    background: repeating-linear-gradient(
+      to right,
+      rgb(var(--c-on-ink-dim) / 0.3) 0,
+      rgb(var(--c-on-ink-dim) / 0.3) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+  }
+  .sheet-scale {
+    @apply font-mono text-[10.5px] text-on-ink-dim whitespace-nowrap;
+  }
+}
