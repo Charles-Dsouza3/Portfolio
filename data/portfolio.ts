@@ -203,8 +203,8 @@ export const education = {
   dateLabel: "2022 – 2026",
   school: "NMIMS, Navi Mumbai",
   degree: "B.Tech in Computer Engineering, with coursework spanning data structures, algorithms, and software engineering practice.",
-  cgpa: "3.13",
-  cgpaScale: "/ 4.0 CGPA",
+  cgpa: "7.83",
+  cgpaScale: "/ 10.0 CGPA",
 };
 
 export const community = {
