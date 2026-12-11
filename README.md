@@ -1,4 +1,4 @@
-# Charles Dsouza | Software Engineer Portfolio
+# Charles Dsouza
 
 Welcome to the repository for my personal portfolio website. I am a Full-Stack & Applied AI Software Engineer focused on building scalable backend systems, interactive frontend interfaces, and production-ready machine learning pipelines. 
 
