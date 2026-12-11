@@ -22,8 +22,9 @@ The design of this portfolio is heavily inspired by architectural blueprints and
 ## 🚀 Featured Projects Highlights
 
 1.  **EmpathixAI:** A full-stack, RAG-powered medical chatbot with an agentic triage workflow and multimodal capabilities. Built with FastAPI, React, LangGraph, and ChromaDB.
-2.  **AI Exercise Form Correction:** A real-time computer vision system using MediaPipe and a Bi-LSTM + Attention network to detect and correct workout posture.
-3.  **LLM From Scratch:** A custom GPT-style transformer model built entirely from scratch using PyTorch and trained for character-level text generation.
+2.  **WorldVector:** An interactive 3D globe combining public feeds with viewport-based WebSocket updates, searchable map layers, satellite pass predictions, and PostgreSQL-backed trail replay.
+3.  **AI Exercise Form Correction:** A real-time computer vision system using MediaPipe and a Bi-LSTM + Attention network to detect and correct workout posture.
+4.  **LLM From Scratch:** A custom GPT-style transformer model built entirely from scratch using PyTorch and trained for character-level text generation.
 
 ---
 
