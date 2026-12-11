@@ -1,4 +1,4 @@
-# Charles Dsouza — Portfolio (v2)
+# Charles Dsouza — Portfolio
 
 Rebuilt in Next.js 14 (App Router) + TypeScript + Tailwind CSS — the actual stack
 listed in the Skills section, instead of a static HTML/CSS/vanilla-JS page
