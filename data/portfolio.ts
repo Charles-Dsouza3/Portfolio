@@ -50,7 +50,7 @@ export type Project = {
   name: string;
   linkLabel: string;
   linkHref: string;
-  /** Path under /public, e.g. "/images/project-02-exercise-form.gif". Leave
+  /** Path under /public, e.g. "/images/project-03-exercise-form.gif". Leave
    *  undefined until you've actually recorded one — see README. */
   image?: string;
   /** Short highlight bullets. First item can be a label:value pair for
@@ -78,11 +78,27 @@ export const projects: Project[] = [
   },
   {
     id: "P-02",
+    name: "WorldVector: An Interactive 3D Tracking Globe",
+    linkLabel: "Live Demo",
+    linkHref: "https://world-vector.vercel.app/",
+    image: "/images/project-02-worldvector.webp",
+    description:
+      "Public flight trackers, ship maps, satellite catalogs, and disaster feeds each answer a piece of the same question: what's happening around this location? WorldVector brings those feeds into one searchable 3D globe, so you don't need several tabs, and shows when a feed last updated and where it has coverage so a missing marker is easier to interpret.",
+    highlights: [
+      { label: "Architecture", value: "The browser subscribes to the visible map area over WebSockets, while an Express backend collects provider data and stores recorded positions and events in Neon PostgreSQL." },
+      { label: "Features", value: "Replay of recorded trails, projected satellite paths, route planning, and natural-language questions through Groq. Provider health indicators and fallbacks reduce the impact of a single upstream outage." },
+      { label: "Results", value: "Across separate production checks, it displayed 4,084 vessels, tracked 151 aircraft across five configured ADSB.lol regions, and ingested 76 GDACS events." },
+      { label: "Reliability & Testing", value: "When the primary satellite feed failed on Render, the AMSAT fallback served 95 satellites, including the ISS and Tiangong. The backend passes 35 automated tests, including tests for the satellite and GDACS fallbacks." },
+    ],
+    tags: ["Next.js", "React", "Typescript", "Three.js", "Leaflet", "Node.js / Express", "WebSockets", "Neon PostgreSQL", "Groq LLM", "3D Globe", "Real-time Data", "Fallback Design", "Automated Testing", "Vercel + Render"],
+  },
+  {
+    id: "P-03",
     name: "AI-Powered Exercise Form Classification and Correction System",
     linkLabel: "Repository",
     linkHref: "https://github.com/Charles-Dsouza3/AI-Powered-exercise-form-classification-and-correction",
     // TODO: record a 10–15s screen capture of the live posture-correction UI
-    // and drop it at /public/images/project-02-exercise-form.gif, then set
+    // and drop it at /public/images/project-03-exercise-form.gif, then set
     // image below. This project has no visual right now — see README item 2.
     image: undefined,
     highlights: [
@@ -96,7 +112,7 @@ export const projects: Project[] = [
     tags: ["Python", "TensorFlow / Keras", "MediaPipe", "Computer Vision", "Bi-LSTM + Attention", "PySide6"],
   },
   {
-    id: "P-03",
+    id: "P-04",
     name: "LLM From Scratch",
     linkLabel: "Repository",
     linkHref: "https://github.com/Charles-Dsouza3/LLM-from-scratch",

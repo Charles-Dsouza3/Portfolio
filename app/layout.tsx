@@ -4,7 +4,6 @@ import "./globals.css";
 import { profile } from "@/data/portfolio";
 import ThemeProviderClient from "@/components/ThemeProviderClient";
 import SiteShell from "@/components/SiteShell";
-import { Analytics } from "@vercel/analytics/next";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -69,7 +68,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProviderClient>
           <SiteShell>{children}</SiteShell>
         </ThemeProviderClient>
-        <Analytics />
       </body>
     </html>
   );
