@@ -97,9 +97,7 @@ export const projects: Project[] = [
     name: "House Lights: A Full-Stack Event Ticket Booking Platform",
     linkLabel: "Live Demo",
     linkHref: "https://house-lights-charles.onrender.com",
-    // TODO: save a screenshot at /public/images/project-03-house-lights.png
-    // and set image below to "/images/project-03-house-lights.png".
-    image: undefined,
+    image: "/images/project-03-house-lights.png",
     description:
       "Two customers can see the same seat as available and try to reserve it at the same time. House Lights brings event discovery, showtime selection, seat picking, checkout, and booking history into one responsive React interface, and lets organizers manage their own events without being able to change another organizer's listings.",
     highlights: [
