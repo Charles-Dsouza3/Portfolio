@@ -94,6 +94,25 @@ export const projects: Project[] = [
   },
   {
     id: "P-03",
+    name: "House Lights: A Full-Stack Event Ticket Booking Platform",
+    linkLabel: "Live Demo",
+    linkHref: "https://house-lights-charles.onrender.com",
+    // TODO: save a screenshot at /public/images/project-03-house-lights.png
+    // and set image below to "/images/project-03-house-lights.png".
+    image: undefined,
+    description:
+      "Two customers can see the same seat as available and try to reserve it at the same time. House Lights brings event discovery, showtime selection, seat picking, checkout, and booking history into one responsive React interface, and lets organizers manage their own events without being able to change another organizer's listings.",
+    highlights: [
+      { label: "Architecture & Stack", value: "Responsive React interface backed by a FastAPI API and PostgreSQL, deployed on Render." },
+      { label: "Booking Integrity", value: "FastAPI uses database transactions to check seat availability and save bookings. Each showing has its own seat inventory, so the same seat can be booked once at each showing of a movie." },
+      { label: "Seat Holds", value: "Customers can hold up to 8 selected seats for up to 5 minutes, and retrying confirmation returns the existing booking instead of creating a second one." },
+      { label: "Organizer Dashboard", value: "Organizers manage their events, banners, showtimes, and seat inventory, with server-side ownership checks so one organizer cannot change another organizer's listings." },
+      { label: "Testing", value: "The backend passes 38 automated tests." },
+    ],
+    tags: ["React", "Python", "FastAPI", "PostgreSQL", "Database Transactions", "REST APIs", "Ownership Checks", "Automated Testing", "Render"],
+  },
+  {
+    id: "P-04",
     name: "AI-Powered Exercise Form Classification and Correction System",
     linkLabel: "Repository",
     linkHref: "https://github.com/Charles-Dsouza3/AI-Powered-exercise-form-classification-and-correction",
@@ -112,7 +131,7 @@ export const projects: Project[] = [
     tags: ["Python", "TensorFlow / Keras", "MediaPipe", "Computer Vision", "Bi-LSTM + Attention", "PySide6"],
   },
   {
-    id: "P-04",
+    id: "P-05",
     name: "LLM From Scratch",
     linkLabel: "Repository",
     linkHref: "https://github.com/Charles-Dsouza3/LLM-from-scratch",
