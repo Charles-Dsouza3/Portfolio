@@ -88,7 +88,7 @@ export const projects: Project[] = [
       { label: "Architecture", value: "The browser subscribes to the visible map area over WebSockets, while an Express backend collects provider data and stores recorded positions and events in Neon PostgreSQL." },
       { label: "Features", value: "Replay of recorded trails, projected satellite paths, route planning, and natural-language questions through Groq. Provider health indicators and fallbacks reduce the impact of a single upstream outage." },
       { label: "Results", value: "Across separate production checks, it displayed 4,084 vessels, tracked 151 aircraft across five configured ADSB.lol regions, and ingested 76 GDACS events." },
-      { label: "Reliability & Testing", value: "When the primary satellite feed failed on Render, the AMSAT fallback served 95 satellites, including the ISS and Tiangong. The backend passes 35 automated tests, including tests for the satellite and GDACS fallbacks." },
+      { label: "Reliability & Testing", value: "When the primary satellite feed failed on Render, the AMSAT fallback served 95 satellites, including the ISS and Tiangong. The backend passes 58 automated tests, including tests for the satellite and GDACS fallbacks." },
     ],
     tags: ["Next.js", "React", "Typescript", "Three.js", "Leaflet", "Node.js / Express", "WebSockets", "Neon PostgreSQL", "Groq LLM", "3D Globe", "Real-time Data", "Fallback Design", "Automated Testing", "Vercel + Render"],
   },
