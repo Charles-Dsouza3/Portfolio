@@ -23,7 +23,7 @@ export default function Hero() {
         initial={reduced ? undefined : "hidden"}
         animate={reduced ? undefined : "show"}
       >
-        <div>
+        <div className="min-w-0">
           <motion.div className="eyebrow" variants={reduced ? undefined : item}>
             Sheet 00 · Cover
           </motion.div>
@@ -49,12 +49,15 @@ export default function Hero() {
             {profile.tagline}
           </motion.p>
 
-          <motion.div className="flex flex-wrap gap-4 mt-9" variants={reduced ? undefined : item}>
+          <motion.div
+            className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4"
+            variants={reduced ? undefined : item}
+          >
             <motion.a
               href="#projects"
               whileHover={reduced ? undefined : { y: -3 }}
               whileTap={reduced ? undefined : { scale: 0.97 }}
-              className="font-mono text-xs tracking-wider uppercase px-6 py-3.5 rounded-sm bg-brass text-ink-deep font-semibold inline-flex items-center gap-2.5 hover:bg-brass-bright transition-colors"
+              className="font-mono text-xs tracking-wider uppercase px-6 py-3.5 rounded-sm bg-brass text-ink-deep font-semibold inline-flex items-center justify-center gap-2.5 hover:bg-brass-bright transition-colors"
             >
               View Projects
             </motion.a>
@@ -64,7 +67,7 @@ export default function Hero() {
               rel="noopener"
               whileHover={reduced ? undefined : { y: -3 }}
               whileTap={reduced ? undefined : { scale: 0.97 }}
-              className="font-mono text-xs tracking-wider uppercase px-6 py-3.5 rounded-sm border border-on-ink/20 inline-flex items-center gap-2.5 hover:border-brass hover:text-brass-bright transition-colors"
+              className="font-mono text-xs tracking-wider uppercase px-6 py-3.5 rounded-sm border border-on-ink/20 inline-flex items-center justify-center gap-2.5 hover:border-brass hover:text-brass-bright transition-colors"
             >
               View Resume
             </motion.a>
@@ -72,41 +75,43 @@ export default function Hero() {
               href={`mailto:${profile.email}`}
               whileHover={reduced ? undefined : { y: -3 }}
               whileTap={reduced ? undefined : { scale: 0.97 }}
-              className="font-mono text-xs tracking-wider uppercase px-6 py-3.5 rounded-sm border border-on-ink/20 inline-flex items-center gap-2.5 hover:border-brass hover:text-brass-bright transition-colors"
+              className="font-mono text-xs tracking-wider uppercase px-6 py-3.5 rounded-sm border border-on-ink/20 inline-flex items-center justify-center gap-2.5 hover:border-brass hover:text-brass-bright transition-colors"
             >
               Get in Touch
             </motion.a>
           </motion.div>
 
           <motion.div
-            className="mt-8 border border-on-ink/20 max-w-[520px] bg-on-ink/[.02]"
+            className="mt-8 grid max-w-[520px] grid-cols-1 border border-on-ink/20 bg-on-ink/[.02] sm:grid-cols-2"
             variants={reduced ? undefined : item}
           >
-            <div className="grid grid-cols-2">
-              <TitleCell label="Location" value={profile.location} />
-              <TitleCell label="Discipline" value={profile.discipline} last />
-            </div>
-            <div className="grid grid-cols-2">
-              <TitleCell label="Email" value={<a href={`mailto:${profile.email}`}>{profile.email}</a>} />
-              <TitleCell label="Phone" value={<a href={`tel:${profile.phoneHref}`}>{profile.phone}</a>} last />
-            </div>
-            <div className="grid grid-cols-1">
-              <TitleCell
-                label="References"
-                value={
-                  <>
-                    <a href={profile.linkedin} target="_blank" rel="noopener" className="hover:text-brass-bright">
-                      LinkedIn ↗
-                    </a>
-                    <span className="mx-2">·</span>
-                    <a href={profile.github} target="_blank" rel="noopener" className="hover:text-brass-bright">
-                      GitHub ↗
-                    </a>
-                  </>
-                }
-                noBorder
-              />
-            </div>
+            <TitleCell label="Location" value={profile.location} className="border-b sm:border-r" />
+            <TitleCell label="Discipline" value={profile.discipline} className="border-b" />
+            <TitleCell
+              label="Email"
+              value={<a href={`mailto:${profile.email}`}>{profile.email}</a>}
+              className="border-b sm:border-r"
+            />
+            <TitleCell
+              label="Phone"
+              value={<a href={`tel:${profile.phoneHref}`}>{profile.phone}</a>}
+              className="border-b"
+            />
+            <TitleCell
+              label="References"
+              className="sm:col-span-2"
+              value={
+                <>
+                  <a href={profile.linkedin} target="_blank" rel="noopener" className="hover:text-brass-bright">
+                    LinkedIn ↗
+                  </a>
+                  <span className="mx-2">·</span>
+                  <a href={profile.github} target="_blank" rel="noopener" className="hover:text-brass-bright">
+                    GitHub ↗
+                  </a>
+                </>
+              }
+            />
           </motion.div>
         </div>
       </motion.div>
@@ -122,20 +127,19 @@ export default function Hero() {
 function TitleCell({
   label,
   value,
-  last,
-  noBorder,
+  className = "",
 }: {
   label: string;
   value: React.ReactNode;
-  last?: boolean;
-  noBorder?: boolean;
+  className?: string;
 }) {
+  // One column on phones (each cell gets a bottom border), two columns from sm
+  // up. min-w-0 plus overflow-wrap lets a long value, like the email address,
+  // wrap inside its cell instead of pushing the page wider.
   return (
-    <div
-      className={`p-3.5 px-4 ${noBorder ? "" : "border-b border-on-ink/20"} ${last ? "" : "border-r border-on-ink/20"}`}
-    >
-      <div className="font-mono text-[9.5px] tracking-widest uppercase text-on-ink-dim mb-1">{label}</div>
-      <div className="font-mono text-[12.5px] [&_a:hover]:text-brass-bright">{value}</div>
+    <div className={`min-w-0 border-on-ink/20 p-3.5 px-4 ${className}`}>
+      <div className="mb-1 font-mono text-[9.5px] uppercase tracking-widest text-on-ink-dim">{label}</div>
+      <div className="font-mono text-[12.5px] [overflow-wrap:anywhere] [&_a:hover]:text-brass-bright">{value}</div>
     </div>
   );
 }

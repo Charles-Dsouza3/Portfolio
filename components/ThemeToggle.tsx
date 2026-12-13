@@ -11,7 +11,9 @@ const LABELS: Record<ThemeName, string> = {
   paper: "Paper",
 };
 
-export default function ThemeToggle() {
+// The toggle is rendered twice (desktop bar and mobile menu). Each copy needs
+// its own layoutId, otherwise the active pill animates between the two copies.
+export default function ThemeToggle({ variant = "desktop" }: { variant?: "desktop" | "mobile" }) {
   const { theme, setTheme } = useTheme();
   // next-themes can't know the real theme until after hydration (it reads
   // localStorage client-side), so we render a neutral placeholder until
@@ -26,7 +28,7 @@ export default function ThemeToggle() {
     <div
       role="radiogroup"
       aria-label="Color theme"
-      className="flex items-center gap-0.5 border border-on-ink/20 rounded-sm p-0.5 font-mono text-[10px] tracking-wider uppercase"
+      className="flex max-w-full items-center gap-0.5 rounded-sm border border-on-ink/20 p-0.5 font-mono text-[10px] uppercase tracking-wider"
     >
       {THEMES.map((t) => {
         const isActive = mounted && active === t;
@@ -36,13 +38,13 @@ export default function ThemeToggle() {
             role="radio"
             aria-checked={isActive}
             onClick={() => setTheme(t)}
-            className="relative px-2.5 py-1.5 rounded-sm text-on-ink-dim data-[active=true]:text-ink-deep transition-colors"
+            className="relative rounded-sm px-3 py-2.5 text-on-ink-dim transition-colors data-[active=true]:text-ink-deep md:px-2.5 md:py-1.5"
             data-active={isActive}
           >
             {isActive && (
               <motion.span
-                layoutId="theme-pill"
-                className="absolute inset-0 bg-brass rounded-sm"
+                layoutId={`theme-pill-${variant}`}
+                className="absolute inset-0 rounded-sm bg-brass"
                 transition={{ type: "spring", stiffness: 500, damping: 35 }}
               />
             )}

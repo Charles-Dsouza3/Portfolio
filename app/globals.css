@@ -61,12 +61,31 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
+html,
+body {
+  max-width: 100%;
+}
+
+/* Never let anything push the page wider than the screen. On phones, a single
+   element that overflows makes the browser widen the whole layout viewport,
+   which shifts every fixed element (including the loading screen) off-centre.
+   `clip` is used where supported because, unlike `hidden`, it does not turn
+   html/body into scroll containers. */
 body {
   background-color: rgb(var(--c-ink));
   overflow-x: hidden;
   transition: background-color 0.3s ease;
+}
+
+@supports (overflow: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
 }
 
 ::selection {
@@ -114,17 +133,20 @@ button:focus-visible {
     background: rgb(var(--c-brass));
     display: inline-block;
   }
+  /* Section heading row. On phones it wraps into two lines: the small
+     "Sheet 0X ---- scale" label on top, the title underneath at full width.
+     From the sm breakpoint up it is the original single row. */
   .sheet-divider {
-    @apply flex items-center gap-4 pt-16;
+    @apply flex flex-wrap items-center gap-x-4 gap-y-2 pt-16;
   }
   .sheet-num {
-    @apply font-mono text-[11px] tracking-wide text-brass whitespace-nowrap;
+    @apply order-1 font-mono text-[11px] tracking-wide text-brass whitespace-nowrap;
   }
   .sheet-title {
-    @apply font-serif font-medium text-[28px] whitespace-nowrap;
+    @apply order-4 basis-full font-serif font-medium text-[26px] leading-tight sm:order-2 sm:basis-auto sm:text-[28px] sm:whitespace-nowrap;
   }
   .sheet-rule {
-    @apply flex-1 h-px;
+    @apply order-2 flex-1 h-px min-w-[24px] sm:order-3;
     background: repeating-linear-gradient(
       to right,
       rgb(var(--c-on-ink-dim) / 0.3) 0,
@@ -134,6 +156,6 @@ button:focus-visible {
     );
   }
   .sheet-scale {
-    @apply font-mono text-[10.5px] text-on-ink-dim whitespace-nowrap;
+    @apply order-3 font-mono text-[10.5px] text-on-ink-dim whitespace-nowrap sm:order-4;
   }
 }

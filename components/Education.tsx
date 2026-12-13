@@ -10,7 +10,7 @@ export default function Education() {
       </Reveal>
       <Reveal>
         <div className="mt-9 grid grid-cols-1 sm:grid-cols-2 gap-px bg-on-ink/10 border border-on-ink/10">
-          <div className="bg-ink p-7">
+          <div className="bg-ink p-6 sm:p-7">
             <div className="font-mono text-xs text-brass mb-3.5">{education.dateLabel}</div>
             <h3 className="font-serif font-semibold text-xl mb-1.5">{education.school}</h3>
             <p className="text-[14.5px] leading-relaxed text-on-ink-dim">{education.degree}</p>
@@ -19,7 +19,7 @@ export default function Education() {
               <span className="text-[11px] text-on-ink-dim tracking-wide uppercase">{education.cgpaScale}</span>
             </div>
           </div>
-          <div className="bg-ink p-7">
+          <div className="bg-ink p-6 sm:p-7">
             <div className="font-mono text-xs text-brass mb-3.5">{community.dateLabel}</div>
             <h3 className="font-serif font-semibold text-xl mb-1.5">{community.org}</h3>
             <p className="text-[14.5px] leading-relaxed text-on-ink-dim">{community.description}</p>

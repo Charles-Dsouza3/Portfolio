@@ -11,7 +11,7 @@ export default function Skills() {
       </Reveal>
 
       <Reveal>
-        <div className="mt-9 bg-paper text-on-paper border border-brass">
+        <div className="mt-9 overflow-hidden bg-paper text-on-paper border border-brass">
           <div className="hidden sm:grid grid-cols-[1fr_2fr] bg-paper-dim border-b border-on-paper/15">
             <div className="p-3 px-5 font-mono text-[10.5px] tracking-widest uppercase text-on-paper-dim border-r border-on-paper/15">
               Category
@@ -24,7 +24,7 @@ export default function Skills() {
           {skills.map((row, i) => (
             <div
               key={row.category}
-              className={`grid grid-cols-1 sm:grid-cols-[1fr_2fr] ${
+              className={`grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] ${
                 i < skills.length - 1 ? "border-b border-on-paper/15" : ""
               }`}
             >

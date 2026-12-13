@@ -8,8 +8,19 @@ const themedColor = (variable: string) => `rgb(var(${variable}) / <alpha-value>)
 
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
+  // Only apply hover: styles on devices that can actually hover. Without this,
+  // a tap on a phone leaves the "hover" state stuck on the element.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   theme: {
     extend: {
+      // p-4.5, mb-4.5 and w-5.5 are used in the components but are not part of
+      // Tailwind's default scale, so they silently produced no CSS at all.
+      spacing: {
+        4.5: "1.125rem",
+        5.5: "1.375rem",
+      },
       colors: {
         ink: themedColor("--c-ink"),
         "ink-deep": themedColor("--c-ink-deep"),

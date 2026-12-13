@@ -30,10 +30,10 @@ function ProjectCard({ project }: { project: Project }) {
     <motion.div
       whileHover={reduced ? undefined : { x: 4 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="bg-ink p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-[48px_1fr] gap-4 sm:gap-7 hover:bg-brass/[.035] transition-colors"
+      className="bg-ink p-5 sm:p-8 grid grid-cols-1 sm:grid-cols-[48px_minmax(0,1fr)] gap-4 sm:gap-7 hover:bg-brass/[.035] transition-colors"
     >
       <div className="font-mono text-[13px] text-on-ink-dim pt-1">{project.id}</div>
-      <div>
+      <div className="min-w-0">
         {/* Thumbnail renders only when an image path is actually set in data/portfolio.ts.
             Same markup path for every project — no bespoke placeholder per card. */}
         {project.image && (
@@ -48,7 +48,7 @@ function ProjectCard({ project }: { project: Project }) {
           </div>
         )}
 
-        <div className="font-serif font-semibold text-2xl flex items-baseline gap-3.5 flex-wrap">
+        <div className="font-serif font-semibold text-xl sm:text-2xl flex items-baseline gap-x-3.5 gap-y-1.5 flex-wrap [overflow-wrap:anywhere]">
           {project.name}
           <a
             href={project.linkHref}
@@ -67,7 +67,7 @@ function ProjectCard({ project }: { project: Project }) {
         {project.highlights.length > 0 && (
           <ul className="mt-2.5 space-y-2 max-w-[68ch]">
             {project.highlights.map((h) => (
-              <li key={h.label} className="text-[15.5px] leading-relaxed">
+              <li key={h.label} className="text-[15.5px] leading-relaxed [overflow-wrap:anywhere]">
                 <strong className="font-semibold">{h.label}:</strong> {h.value}
               </li>
             ))}
@@ -78,7 +78,7 @@ function ProjectCard({ project }: { project: Project }) {
           {project.tags.map((tag) => (
             <span
               key={tag}
-              className="font-mono text-[10.5px] tracking-wide text-on-ink-dim border border-on-ink/20 px-2.5 py-1 rounded-sm"
+              className="font-mono text-[10.5px] tracking-wide text-on-ink-dim border border-on-ink/20 px-2.5 py-1 rounded-sm max-w-full [overflow-wrap:anywhere]"
             >
               {tag}
             </span>

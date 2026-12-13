@@ -19,7 +19,7 @@ export default function Footer() {
         </Reveal>
 
         <Reveal>
-          <div className="mt-11 grid grid-cols-2 sm:grid-cols-4 gap-6 pt-7 border-t border-on-ink/10">
+          <div className="mt-11 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-7 border-t border-on-ink/10">
             <FooterItem label="Email" value={profile.email} href={`mailto:${profile.email}`} />
             <FooterItem label="Phone" value={profile.phone} href={`tel:${profile.phoneHref}`} />
             <FooterItem label="LinkedIn" value="charles-dsouza26 ↗" href={profile.linkedin} external />
@@ -50,13 +50,13 @@ function FooterItem({
   external?: boolean;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <div className="font-mono text-[9.5px] tracking-widest uppercase text-on-ink-dim mb-2">{label}</div>
       <a
         href={href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener" : undefined}
-        className="font-mono text-[13px] hover:text-brass-bright transition-colors"
+        className="font-mono text-[13px] [overflow-wrap:anywhere] hover:text-brass-bright transition-colors"
       >
         {value}
       </a>

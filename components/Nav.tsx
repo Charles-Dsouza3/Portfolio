@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { navLinks } from "@/data/portfolio";
 import ThemeToggle from "./ThemeToggle";
@@ -8,12 +8,25 @@ import ThemeToggle from "./ThemeToggle";
 export default function Nav() {
   const [open, setOpen] = useState(false);
 
+  // Close the mobile menu with Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // The desktop bar needs about 1000px (brand + theme toggle + six links), so
+  // the collapsed menu is used up to the lg breakpoint, which also covers
+  // tablets in portrait where the full bar used to overflow.
   return (
-    <header className="fixed top-0 inset-x-0 z-50 bg-ink/[.86] backdrop-blur-sm border-b border-on-ink/10">
-      <div className="max-w-sheet mx-auto px-5 sm:px-8 h-16 flex items-center justify-between relative gap-4">
-        <a href="#top" className="font-mono text-[13px] tracking-wide flex items-center gap-2.5 shrink-0">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-on-ink/10 bg-ink/[.86] backdrop-blur-sm">
+      <div className="relative mx-auto flex h-16 max-w-sheet items-center justify-between gap-4 px-5 sm:px-8">
+        <a href="#top" className="flex shrink-0 items-center gap-2.5 font-mono text-[13px] tracking-wide">
           <motion.span
-            className="w-1.5 h-1.5 rounded-full bg-brass inline-block"
+            className="inline-block h-1.5 w-1.5 rounded-full bg-brass"
             aria-hidden="true"
             animate={{ opacity: [1, 0.35, 1] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
@@ -21,15 +34,15 @@ export default function Nav() {
           C. DSOUZA · ENG.
         </a>
 
-        <div className="hidden md:block">
-          <ThemeToggle />
+        <div className="hidden lg:block">
+          <ThemeToggle variant="desktop" />
         </div>
 
         <nav
           id="mobileNav"
           className={`${
             open ? "flex" : "hidden"
-          } md:flex flex-col md:flex-row gap-0 md:gap-8 absolute md:static top-full left-0 right-0 bg-ink-deep md:bg-transparent border-b md:border-0 border-on-ink/10`}
+          } absolute left-0 right-0 top-full max-h-[calc(100dvh-4rem)] flex-col overflow-y-auto border-b border-on-ink/10 bg-ink-deep lg:static lg:flex lg:max-h-none lg:flex-row lg:gap-8 lg:overflow-visible lg:border-0 lg:bg-transparent`}
         >
           {navLinks.map((link) => (
             <a
@@ -38,19 +51,19 @@ export default function Nav() {
               target={link.external ? "_blank" : undefined}
               rel={link.external ? "noopener" : undefined}
               onClick={() => setOpen(false)}
-              className="font-mono text-[11.5px] tracking-widest uppercase text-on-ink-dim hover:text-on-ink transition-colors px-5 md:px-0 py-4 md:py-1 border-b md:border-0 border-on-ink/10 relative group"
+              className="group relative border-b border-on-ink/10 px-5 py-4 font-mono text-[11.5px] uppercase tracking-widest text-on-ink-dim transition-colors hover:text-on-ink lg:border-0 lg:px-0 lg:py-1"
             >
               {link.label}
-              <span className="hidden md:block absolute left-0 -bottom-0.5 h-px w-0 bg-brass group-hover:w-full transition-all" />
+              <span className="absolute -bottom-0.5 left-0 hidden h-px w-0 bg-brass transition-all group-hover:w-full lg:block" />
             </a>
           ))}
-          <div className="md:hidden px-5 py-4">
-            <ThemeToggle />
+          <div className="px-5 py-4 lg:hidden">
+            <ThemeToggle variant="mobile" />
           </div>
         </nav>
 
         <button
-          className="md:hidden flex flex-col justify-center gap-1.5 w-8 h-8"
+          className="-mr-2 flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
           aria-label="Toggle navigation menu"
           aria-expanded={open}
           aria-controls="mobileNav"

@@ -11,6 +11,10 @@ const SceneBackground = dynamic(() => import("./SceneBackground"), { ssr: false 
 
 const SESSION_KEY = "portfolio-splash-shown";
 
+// Safety net: the splash can never hold the page for longer than this, even if
+// a milestone never fires (slow mobile network, blocked WebGL chunk, etc.).
+const MAX_SPLASH_MS = 7000;
+
 type Milestone = "scene" | "fonts" | "window";
 const LABELS: Record<Milestone | "start", string> = {
   start: "Compiling render pipeline",
@@ -19,6 +23,23 @@ const LABELS: Record<Milestone | "start", string> = {
   window: "Ready",
 };
 const ORDER: Milestone[] = ["scene", "fonts", "window"];
+
+// sessionStorage can throw (private mode, blocked storage), so never let it
+// take the page down with it.
+function readSeen(): boolean {
+  try {
+    return sessionStorage.getItem(SESSION_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function writeSeen() {
+  try {
+    sessionStorage.setItem(SESSION_KEY, "1");
+  } catch {
+    /* ignore */
+  }
+}
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const { resolvedTheme } = useTheme();
@@ -32,7 +53,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   // tab session rather than replaying it on every reload.
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const seen = sessionStorage.getItem(SESSION_KEY) === "1";
+    const seen = readSeen();
     if (reduced || seen) {
       setShow(false);
     } else {
@@ -52,10 +73,24 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     };
   }, [show]);
 
+  // Failsafe so a visitor is never stuck behind the splash.
+  useEffect(() => {
+    if (!show) return;
+    const t = setTimeout(() => {
+      writeSeen();
+      setShow(false);
+    }, MAX_SPLASH_MS);
+    return () => clearTimeout(t);
+  }, [show]);
+
   useEffect(() => {
     if (!show) return;
 
-    document.fonts.ready.then(() => setDone((d) => ({ ...d, fonts: true })));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => setDone((d) => ({ ...d, fonts: true })));
+    } else {
+      setDone((d) => ({ ...d, fonts: true }));
+    }
 
     if (document.readyState === "complete") {
       setDone((d) => ({ ...d, window: true }));
@@ -71,7 +106,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     const completedCount = ORDER.filter((m) => done[m]).length;
     if (completedCount === ORDER.length && !markedReady.current) {
       markedReady.current = true;
-      sessionStorage.setItem(SESSION_KEY, "1");
+      writeSeen();
       const t = setTimeout(() => setShow(false), 400);
       return () => clearTimeout(t);
     }
