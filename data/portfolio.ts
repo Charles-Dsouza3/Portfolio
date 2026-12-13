@@ -14,7 +14,7 @@ export const profile = {
   github: "https://github.com/Charles-Dsouza3",
   resumeHref: "/Charles_Dsouza_Resume-e2ff1d122a27.pdf",
   summary:
-    "Aspiring software engineer with a foundation poured in data structures and algorithms, and framing built from full-stack delivery. I work across Python, JavaScript, C++, and Java, shipping end-to-end applications with React.js, Node.js, and REST APIs, and increasingly, systems that learn: transformer models, retrieval pipelines, and computer-vision classifiers trained from first principles. B.Tech in Computer Engineering, NMIMS Navi Mumbai. Looking to build scalable, maintainable software on a team that ships.",
+    "I’m an applied AI and full-stack engineer. I build web applications and AI workflows that help people find, understand, and act on information. My stack includes React, Next.js, and TypeScript for interfaces, Python and FastAPI or Node.js and Express for APIs, and PostgreSQL and ChromaDB for data storage and retrieval. I use LangChain and LangGraph to build agentic workflows and RAGAS to evaluate retrieval and response quality. I take projects from design through testing and deployment, with the goal of making them reliable enough for people to use in real workflows.",
 };
 
 export type Experience = {
