@@ -12,7 +12,7 @@ export const profile = {
   phoneHref: "+919820805259",
   linkedin: "https://www.linkedin.com/in/charles-dsouza26/",
   github: "https://github.com/Charles-Dsouza3",
-  resumeHref: "/Charles_Dsouza_Resume-2ac9472db2c4.pdf",
+  resumeHref: "/Charles_Dsouza_Resume-e2ff1d122a27.pdf",
   summary:
     "Aspiring software engineer with a foundation poured in data structures and algorithms, and framing built from full-stack delivery. I work across Python, JavaScript, C++, and Java, shipping end-to-end applications with React.js, Node.js, and REST APIs, and increasingly, systems that learn: transformer models, retrieval pipelines, and computer-vision classifiers trained from first principles. B.Tech in Computer Engineering, NMIMS Navi Mumbai. Looking to build scalable, maintainable software on a team that ships.",
 };
