@@ -12,7 +12,7 @@ export const profile = {
   phoneHref: "+919820805259",
   linkedin: "https://www.linkedin.com/in/charles-dsouza26/",
   github: "https://github.com/Charles-Dsouza3",
-  resumeHref: "/Charles_Dsouza_Resume-e2ff1d122a27.pdf",
+  resumeHref: "/Charles_Dsouza_Resume-7645056e8a91.pdf",
   summary:
     "I’m an applied AI and full-stack engineer. I build web applications and AI workflows that help people find, understand, and act on information. My stack includes React, Next.js, and TypeScript for interfaces, Python and FastAPI or Node.js and Express for APIs, and PostgreSQL and ChromaDB for data storage and retrieval. I use LangChain and LangGraph to build agentic workflows and RAGAS to evaluate retrieval and response quality. I take projects from design through testing and deployment, with the goal of making them reliable enough for people to use in real workflows.",
 };
@@ -63,18 +63,21 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "P-01",
-    name: "EmpathixAI — A Full-Stack Agentic RAG Medical Assistant",
+    name: "Kinetic — AI-Powered Fitness & Exercise Form Analysis Platform",
     linkLabel: "Live Demo",
-    linkHref: "https://empathix-ai.vercel.app/",
-    image: "/images/project-01-empathixai.jpg",
+    linkHref: "https://kinetic-fitness.onrender.com",
+    image: "/images/kinetic-fitness.png",
+    description:
+      "Kinetic brings real-time exercise coaching, workout planning and progress tracking together in a computer vision-powered fitness assistant.",
     highlights: [
-      { label: "Architecture & Stack", value: "Full-stack app built with React, FastAPI, LangChain, and Firebase Auth, deployed live on Vercel and Render." },
-      { label: "Agentic Triage & RAG", value: "A LangGraph workflow classifies each message as emergency, health question, or off-topic. Emergency and off-topic messages get fixed, pre-written replies in English or Hindi, so safety-critical wording is never generated. Health questions retrieve context from 116 chunks of medical reference text in ChromaDB before the LLM answers." },
-      { label: "Multimodal Analysis", value: "Uploaded PDFs, Word files, and text files are extracted and run through the same triage and retrieval pipeline, while images go to a vision-capable LLM." },
-      { label: "Evaluation & Testing", value: "Quality measured with a 25-question RAGAS evaluation (0.92 answer relevancy, 0.90 context recall, 0.89 context precision, 0.80 faithfulness). 20 pytest tests with mocked LLM calls cover the API and per-user data isolation." },
-      { label: "Performance", value: "About 3.2s median response time on free-tier hosting." },
+      { label: "01 — The problem", value: "People training alone can log workouts but often lack immediate feedback on posture and range of motion. Hiring a personal trainer for every session can be expensive." },
+      { label: "02 — The solution", value: "Built a full-stack fitness assistant that analyzes webcam footage or uploaded videos. MediaPipe tracks 33 skeletal landmarks to calculate joint angles, identify movement phases and count repetitions. On-screen overlays and spoken cues help users adjust their form." },
+      { label: "03 — Results & technical achievements", value: "The searchable library covers 226 exercises across 12 muscle groups, with instructions, visual previews and primary and secondary muscle targets. Users can customize 9 programs from beginner to advanced and rotate or play 5 interactive Three.js demonstrations." },
+      { label: "Real-time form analysis", value: "Supports 5 exercises including bicep curls, shoulder presses, push-ups, pull-ups and chest presses." },
+      { label: "Evaluation and testing", value: "An experimental Random Forest classifier distinguished bicep curls from shoulder presses with 77.8% accuracy on 9 held-out videos. The JavaScript test suite passed 18/18 tests." },
+      { label: "Cloud deployment", value: "Authenticated accounts sync workout history to PostgreSQL and support CSV exports." },
     ],
-    tags: ["Python", "OpenAI", "FastAPI", "React", "LangGraph / LangChain", "RAG + ChromaDB", "Multimodal LLMs", "RAGAS Evaluation", "Firebase Auth"],
+    tags: ["React.js", "JavaScript", "HTML5", "CSS3", "Vite", "MediaPipe", "OpenCV", "Scikit-learn", "Random Forest", "NumPy", "Python", "FastAPI", "Uvicorn", "Three.js", "Anime.js", "PostgreSQL", "Neon", "Web Workers", "Web Speech API", "Argon2", "Session-based Authentication", "Docker", "Render", "Git", "GitHub"],
   },
   {
     id: "P-02",
@@ -90,10 +93,25 @@ export const projects: Project[] = [
       { label: "Results", value: "Across separate production checks, it displayed 4,084 vessels, tracked 151 aircraft across five configured ADSB.lol regions, and ingested 76 GDACS events." },
       { label: "Reliability & Testing", value: "When the primary satellite feed failed on Render, the AMSAT fallback served 95 satellites, including the ISS and Tiangong. The backend passes 58 automated tests, including tests for the satellite and GDACS fallbacks." },
     ],
-    tags: ["Next.js", "React", "Typescript", "Three.js", "Leaflet", "Node.js / Express", "WebSockets", "Neon PostgreSQL", "Groq LLM", "3D Globe", "Real-time Data", "Fallback Design", "Automated Testing", "Vercel + Render"],
+    tags: ["Next.js", "React", "TypeScript", "Three.js", "Leaflet", "Node.js / Express", "WebSockets", "Neon PostgreSQL", "Groq LLM", "3D Globe", "Real-time Data", "Fallback Design", "Automated Testing", "Vercel + Render"],
   },
   {
     id: "P-03",
+    name: "EmpathixAI — A Full-Stack Agentic RAG Medical Assistant",
+    linkLabel: "Live Demo",
+    linkHref: "https://empathix-ai.vercel.app/",
+    image: "/images/project-01-empathixai.jpg",
+    highlights: [
+      { label: "Architecture & Stack", value: "Full-stack app built with React, FastAPI, LangChain, and Firebase Auth, deployed live on Vercel and Render." },
+      { label: "Agentic Triage & RAG", value: "A LangGraph workflow classifies each message as emergency, health question, or off-topic. Emergency and off-topic messages get fixed, pre-written replies in English or Hindi, so safety-critical wording is never generated. Health questions retrieve context from 116 chunks of medical reference text in ChromaDB before the LLM answers." },
+      { label: "Multimodal Analysis", value: "Uploaded PDFs, Word files, and text files are extracted and run through the same triage and retrieval pipeline, while images go to a vision-capable LLM." },
+      { label: "Evaluation & Testing", value: "Quality measured with a 25-question RAGAS evaluation (0.92 answer relevancy, 0.90 context recall, 0.89 context precision, 0.80 faithfulness). 20 pytest tests with mocked LLM calls cover the API and per-user data isolation." },
+      { label: "Performance", value: "About 3.2s median response time on free-tier hosting." },
+    ],
+    tags: ["Python", "OpenAI", "FastAPI", "React", "LangGraph / LangChain", "RAG + ChromaDB", "Multimodal LLMs", "RAGAS Evaluation", "Firebase Auth"],
+  },
+  {
+    id: "P-04",
     name: "House Lights: A Full-Stack Event Ticket Booking Platform",
     linkLabel: "Live Demo",
     linkHref: "https://house-lights-charles.onrender.com",
@@ -108,25 +126,6 @@ export const projects: Project[] = [
       { label: "Testing", value: "The backend passes 38 automated tests." },
     ],
     tags: ["React", "Python", "FastAPI", "PostgreSQL", "Database Transactions", "REST APIs", "Ownership Checks", "Automated Testing", "Render"],
-  },
-  {
-    id: "P-04",
-    name: "AI-Powered Exercise Form Classification and Correction System",
-    linkLabel: "Repository",
-    linkHref: "https://github.com/Charles-Dsouza3/AI-Powered-exercise-form-classification-and-correction",
-    // TODO: record a 10–15s screen capture of the live posture-correction UI
-    // and drop it at /public/images/project-03-exercise-form.gif, then set
-    // image below. This project has no visual right now — see README item 2.
-    image: undefined,
-    highlights: [
-      { label: "Model", value: "Attention-Augmented Bidirectional LSTM over 30-frame temporal sequences, with OpenCV pose estimation and joint-angle biomechanical validation." },
-      { label: "Real-time performance", value: "Live 30 FPS video feedback with automated rep-counting, served through an interactive PySide6 desktop GUI." },
-      // TODO: add your actual classification accuracy / F1 here once you have it on hand —
-      // left out rather than estimated, since a made-up number is worse than none.
-    ],
-    description:
-      "Detects and corrects workout posture in real time for bicep curls and shoulder presses (correct vs. incorrect form), built with Python, TensorFlow, MediaPipe, and PySide6.",
-    tags: ["Python", "TensorFlow / Keras", "MediaPipe", "Computer Vision", "Bi-LSTM + Attention", "PySide6"],
   },
   {
     id: "P-05",
@@ -147,72 +146,34 @@ export const projects: Project[] = [
   },
 ];
 
-export type SkillCategory = {
-  category: string;
-  items: { name: string; logo?: string }[];
-};
-
-const devicon = (slug: string, variant = "original") =>
-  `https://raw.githubusercontent.com/devicons/devicon/master/icons/${slug}/${slug}-${variant}.svg`;
-
-export const skills: SkillCategory[] = [
-  {
-    category: "Frontend",
-    items: [
-      { name: "HTML5", logo: devicon("html5") },
-      { name: "CSS3", logo: devicon("css3") },
-      { name: "JavaScript ES6+", logo: devicon("javascript") },
-      { name: "React.js", logo: devicon("react") },
-      { name: "Next.js (App Router)", logo: devicon("nextjs") },
-      { name: "Tailwind CSS", logo: devicon("tailwindcss") },
-      { name: "TypeScript", logo: devicon("typescript") },
-    ],
-  },
-  {
-    category: "Backend",
-    items: [
-      { name: "Node.js", logo: devicon("nodejs") },
-      { name: "Express.js", logo: devicon("express") },
-      { name: "REST API Design" },
-    ],
-  },
-  {
-    category: "Databases",
-    items: [
-      { name: "MongoDB", logo: devicon("mongodb") },
-      { name: "MySQL", logo: devicon("mysql") },
-      { name: "PostgreSQL", logo: devicon("postgresql") },
-    ],
-  },
+export const skills = [
   {
     category: "Languages",
-    items: [
-      { name: "Python", logo: devicon("python") },
-      { name: "C++", logo: devicon("cplusplus") },
-      { name: "Java", logo: devicon("java") },
-    ],
+    items: ["Python", "JavaScript", "TypeScript", "SQL", "C++", "Java"],
   },
   {
-    category: "AI / ML",
-    items: [
-      { name: "PyTorch", logo: devicon("pytorch") },
-      { name: "TensorFlow", logo: devicon("tensorflow") },
-      { name: "scikit-learn", logo: devicon("scikitlearn") },
-      { name: "Hugging Face", logo: "https://raw.githubusercontent.com/simple-icons/simple-icons/master/icons/huggingface.svg" },
-      { name: "Pandas", logo: devicon("pandas") },
-      { name: "NumPy", logo: devicon("numpy") },
-      { name: "LangChain", logo: "https://raw.githubusercontent.com/simple-icons/simple-icons/master/icons/langchain.svg" },
-    ],
+    category: "AI agents & retrieval",
+    items: ["LangChain", "LangGraph", "RAG", "ChromaDB", "OpenAI", "Groq", "Multimodal LLMs", "RAGAS", "LangSmith"],
   },
   {
-    category: "Tools",
-    items: [
-      { name: "Git", logo: devicon("git") },
-      { name: "GitHub", logo: devicon("github") },
-      { name: "Vercel", logo: devicon("vercel") },
-      { name: "VS Code", logo: devicon("vscode") },
-      { name: "npm", logo: devicon("npm", "original-wordmark") },
-    ],
+    category: "Machine learning & computer vision",
+    items: ["PyTorch", "Transformers", "TensorFlow", "Hugging Face", "MediaPipe", "OpenCV", "scikit-learn", "Random Forest", "NumPy", "Pandas"],
+  },
+  {
+    category: "Frontend & 3D",
+    items: ["React.js", "Next.js", "Vite", "HTML5", "CSS3", "Tailwind CSS", "Three.js", "Anime.js", "Leaflet", "Web Workers", "Web Speech API"],
+  },
+  {
+    category: "Backend & APIs",
+    items: ["FastAPI", "Uvicorn", "Flask", "Jinja2", "Node.js", "Express.js", "REST APIs", "WebSockets"],
+  },
+  {
+    category: "Databases & authentication",
+    items: ["PostgreSQL", "Neon", "MongoDB", "MySQL", "Database transactions", "Firebase Auth", "Argon2", "Session-based authentication"],
+  },
+  {
+    category: "Testing & deployment",
+    items: ["pytest", "GitHub Actions", "Docker", "Render", "Vercel", "Git", "GitHub", "npm"],
   },
 ];
 

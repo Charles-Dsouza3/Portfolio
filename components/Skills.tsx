@@ -4,7 +4,7 @@ export default function Skills() {
   return (
     <section id="skills" className="wrap block-section split">
       <h2>
-        Toolkit<span>.</span>
+        Skills<span>.</span>
       </h2>
       <Reveal>
         {skills.map((group) => (
@@ -12,7 +12,7 @@ export default function Skills() {
             <strong>{group.category}</strong>
             <div className="tags">
               {group.items.map((item) => (
-                <span key={item.name}>{item.name}</span>
+                <span key={item}>{item}</span>
               ))}
             </div>
           </div>

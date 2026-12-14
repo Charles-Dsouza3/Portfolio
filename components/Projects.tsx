@@ -89,6 +89,7 @@ export default function Projects() {
               className="slide"
               key={p.id}
               data-pos={pos}
+              hidden={pos > 1}
               aria-label={p.name}
               aria-pressed={pos === 0}
               onClick={(e) => {

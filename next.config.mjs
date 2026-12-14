@@ -4,13 +4,18 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/Charles_Dsouza_Resume-e2ff1d122a27.pdf',
+        destination: '/Charles_Dsouza_Resume-7645056e8a91.pdf',
+        permanent: false,
+      },
+      {
         source: '/Charles_Dsouza_Resume.pdf',
-        destination: '/Charles_Dsouza_Resume-e2ff1d122a27.pdf',
+        destination: '/Charles_Dsouza_Resume-7645056e8a91.pdf',
         permanent: false,
       },
       {
         source: '/Charles_Dsouza_Resume-2ac9472db2c4.pdf',
-        destination: '/Charles_Dsouza_Resume-e2ff1d122a27.pdf',
+        destination: '/Charles_Dsouza_Resume-7645056e8a91.pdf',
         permanent: false,
       },
     ];
