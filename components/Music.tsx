@@ -1,39 +1,59 @@
 "use client";
-import { useState } from "react";
+
+import { useRef, useState } from "react";
+
 export default function Music() {
-  const [open, setOpen] = useState(false);
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function toggle() {
+    const track = audio.current;
+    if (!track) return;
+
+    if (!track.paused) {
+      track.pause();
+      return;
+    }
+
+    if (track.error) track.load();
+    setFailed(false);
+    try {
+      await track.play();
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setFailed(true);
+    }
+  }
+
+  const label = playing ? "Pause music" : "Play music";
+
   return (
     <>
+      <audio
+        ref={audio}
+        src="/halo-theme.m4a"
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={() => {
+          setPlaying(false);
+          setFailed(true);
+        }}
+      />
       <button
         className="music-toggle"
-        aria-label={open ? "Stop music and close player" : "Play music"}
-        title="Halo Theme Song Original"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        aria-label={label}
+        title={label + " — Halo Theme"}
+        onClick={toggle}
       >
-        {open ? "×" : "♫"}
+        {playing ? "Ⅱ" : "♫"}
       </button>
-      {open && (
-        <aside aria-label="Music player" className="player">
-          <div>
-            <a
-              href="https://www.youtube.com/watch?v=0jXTBAGv9ZQ"
-              target="_blank"
-              rel="noopener"
-            >
-              Halo Theme Song Original ↗
-            </a>
-            <button aria-label="Close player" onClick={() => setOpen(false)}>
-              ×
-            </button>
-          </div>
-          <iframe
-            title="Halo Theme Song Original"
-            src="https://www.youtube-nocookie.com/embed/0jXTBAGv9ZQ?autoplay=1&playsinline=1"
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        </aside>
+      {failed && (
+        <span className="music-error" role="status">
+          Music unavailable. Tap the note to retry.
+        </span>
       )}
     </>
   );
