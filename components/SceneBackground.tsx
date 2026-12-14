@@ -1,126 +1,148 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
 
-import { Component, useEffect, useMemo, useRef, type ReactNode } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Icosahedron, Torus } from "@react-three/drei";
-import * as THREE from "three";
-import type { ThemeName } from "./ThemeProviderClient";
-import { sceneColors } from "@/data/theme-colors";
-
-const PARTICLES_DESKTOP = 600;
-const PARTICLES_COMPACT = 280;
-
-function ParticleField({ color, count }: { color: string; count: number }) {
-  const ref = useRef<THREE.Points>(null);
-
-  // Procedural, so no texture/model to await — this geometry is why the scene
-  // chunk is real extra kilobytes rather than a prop that merely exists.
-  const positions = useMemo(() => {
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      arr[i * 3] = (Math.random() - 0.5) * 18;
-      arr[i * 3 + 1] = (Math.random() - 0.5) * 18;
-      arr[i * 3 + 2] = (Math.random() - 0.5) * 10 - 4;
+// A tube around a trefoil. Two neighbouring samples give the tangent,
+// so each ring of particles stays perpendicular to the curve.
+function curve(t: number) {
+  const radius = 2 + Math.cos(3 * t);
+  return [
+    radius * Math.cos(2 * t),
+    radius * Math.sin(2 * t),
+    Math.sin(3 * t),
+  ] as const;
+}
+function sculpture(rings: number) {
+  const points = [];
+  for (let i = 0; i < rings; i++) {
+    const t = (i * 2 * Math.PI) / rings;
+    const [x, y, z] = curve(t);
+    const [a, b, c] = curve(t + 0.001);
+    const yaw = Math.atan2(b - y, a - x);
+    const pitch = Math.atan2(c - z, Math.hypot(a - x, b - y));
+    for (let j = 0; j < 66; j++) {
+      const v = (j * Math.PI) / 33 + t * 2;
+      const u = 0.61 * Math.cos(v),
+        w = 0.61 * Math.sin(v);
+      points.push({
+        x: x - u * Math.sin(yaw) - w * Math.sin(pitch) * Math.cos(yaw),
+        y: y + u * Math.cos(yaw) - w * Math.sin(pitch) * Math.sin(yaw),
+        z: z + w * Math.cos(pitch),
+        light: 0.52 + 0.42 * Math.cos(v + 2 * t),
+      });
     }
-    return arr;
-  }, [count]);
-
-  useFrame((_, delta) => {
-    if (!ref.current) return;
-    ref.current.rotation.y += delta * 0.025;
-    ref.current.rotation.x += delta * 0.006;
-  });
-
-  return (
-    <points ref={ref}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <pointsMaterial color={color} size={0.035} sizeAttenuation transparent opacity={0.55} />
-    </points>
-  );
-}
-
-function DraftingShapes({ color, compact }: { color: string; compact: boolean }) {
-  const group = useRef<THREE.Group>(null);
-  useFrame((_, delta) => {
-    if (!group.current) return;
-    group.current.rotation.y += delta * 0.04;
-    group.current.rotation.z -= delta * 0.015;
-  });
-
-  // On a narrow portrait screen the shapes sit mostly off to the sides, so on
-  // compact screens the whole group is scaled in to stay visible.
-  return (
-    <group ref={group} position={[0, 0, -3]} scale={compact ? 0.6 : 1}>
-      <Icosahedron args={[2.4, 0]} position={[3.2, 1.4, 0]}>
-        <meshBasicMaterial color={color} wireframe transparent opacity={0.2} />
-      </Icosahedron>
-      <Torus args={[1.6, 0.03, 8, 48]} position={[-3.6, -1.6, -2]} rotation={[1.1, 0.4, 0]}>
-        <meshBasicMaterial color={color} transparent opacity={0.3} />
-      </Torus>
-    </group>
-  );
-}
-
-// If WebGL is unavailable or the GPU context can't be created (it happens on
-// some phones and in low-memory situations), the Canvas throws while mounting.
-// Without a boundary that error would take the whole page down. With it, the
-// decorative scene simply doesn't render and the CSS grid behind it remains.
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
   }
-  componentDidCatch() {
-    /* decorative only, nothing to report */
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
+  return points;
 }
-
-export default function SceneBackground({
-  theme,
-  onReady,
-}: {
-  theme: ThemeName;
-  onReady?: () => void;
-}) {
-  const colors = sceneColors[theme] ?? sceneColors.blueprint;
-
-  // This component is client-only (dynamic import with ssr:false), so reading
-  // the window here is safe. Phones get fewer particles, a lower pixel ratio
-  // and no antialiasing, which is the difference between smooth and janky.
-  const compact = useMemo(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
-    []
-  );
-
+export default function SceneBackground() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const { theme } = useTheme();
+  const rotation = useRef({ angle: 0, rx: 0, ry: 0 });
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
-    // Fires once this component has actually mounted and its first frame is
-    // queued — one of the real readiness signals LoadingScreen waits on,
-    // not a timer standing in for one.
-    onReady?.();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+    const el = ref.current!;
+    const ctx = el.getContext("2d")!;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const points = sculpture(el.clientWidth < 540 ? 340 : 560);
+    const colors = Array.from({ length: 32 }, (_, i) => {
+      const hue = theme === "terminal" ? 155 : 220;
+      return (
+        "hsl(" +
+        hue +
+        " 100% " +
+        (theme === "paper" ? 26 + i : 40 + i * 1.9) +
+        "% / " +
+        (0.17 + i * 0.026) +
+        ")"
+      );
+    });
+    let angle = rotation.current.angle,
+      targetX = rotation.current.rx,
+      targetY = rotation.current.ry,
+      rx = targetX,
+      ry = targetY,
+      frame = 0,
+      last = 0,
+      visible = true;
+    function draw(time: number) {
+      if (!visible) return;
+      if (!paused && !motion.matches) frame = requestAnimationFrame(draw);
+      if (time && time - last < 32) return;
+      angle += Math.min(50, time - last) * 0.00016;
+      last = time;
+      rx += (targetX - rx) * 0.08;
+      ry += (targetY - ry) * 0.08;
+      const size = el.width;
+      ctx.clearRect(0, 0, size, size);
+      const cos = Math.cos(angle + 0.48 + rx),
+        sin = Math.sin(angle + 0.48 + rx);
+      const tilt = 0.52 + Math.sin(angle * 1.8) * 0.27 + ry;
+      const ct = Math.cos(tilt),
+        st = Math.sin(tilt);
+      const groups = colors.map(() => new Path2D());
+      for (const p of points) {
+        const x = p.x * cos - p.y * sin,
+          y = p.x * sin + p.y * cos;
+        const depth = y * st + p.z * ct;
+        const scale = size / (8 - depth * 0.37);
+        const brightness = Math.max(
+          0,
+          Math.min(31, Math.floor(7 + p.light * 16 + depth * 4)),
+        );
+        const pixel = ((1.1 + brightness * 0.047) * size) / 700;
+        groups[brightness]!.rect(
+          size * 0.5 + x * scale,
+          size * 0.5 + (y * ct - p.z * st) * scale,
+          pixel,
+          pixel,
+        );
+      }
+      groups.forEach((path, i) => {
+        ctx.fillStyle = colors[i]!;
+        ctx.fill(path);
+      });
+    }
+    function refresh() {
+      cancelAnimationFrame(frame);
+      el.width = el.height = Math.min(
+        1400,
+        Math.round(el.clientWidth * Math.min(devicePixelRatio, 2)),
+      );
+      last = 0;
+      draw(0);
+    }
+    function move(e: PointerEvent) {
+      const box = el.getBoundingClientRect();
+      targetX = (e.clientX - box.left) / box.width - 0.5;
+      targetY = (e.clientY - box.top) / box.height - 0.5;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      refresh();
+    });
+    observer.observe(el);
+    window.addEventListener("resize", refresh);
+    el.addEventListener("pointermove", move);
+    motion.addEventListener("change", refresh);
+    return () => {
+      rotation.current = { angle, rx, ry };
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", refresh);
+      el.removeEventListener("pointermove", move);
+      motion.removeEventListener("change", refresh);
+    };
+  }, [theme, paused]);
   return (
-    <div className="fixed inset-0 z-[1] pointer-events-none" aria-hidden="true">
-      <SceneBoundary>
-        <Canvas
-          dpr={compact ? [1, 1.25] : [1, 1.75]}
-          camera={{ position: [0, 0, 6], fov: 55 }}
-          gl={{
-            antialias: !compact,
-            alpha: true,
-            powerPreference: compact ? "low-power" : "high-performance",
-          }}
-        >
-          <ParticleField color={colors.accent} count={compact ? PARTICLES_COMPACT : PARTICLES_DESKTOP} />
-          <DraftingShapes color={colors.accent} compact={compact} />
-        </Canvas>
-      </SceneBoundary>
+    <div className="art">
+      <canvas ref={ref} aria-hidden="true" />
+      <button
+        className="pause"
+        aria-label={paused ? "Play animation" : "Pause animation"}
+        onClick={() => setPaused(!paused)}
+      >
+        {paused ? "▶" : "Ⅱ"}
+      </button>
     </div>
   );
 }

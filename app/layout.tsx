@@ -1,29 +1,9 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter, IBM_Plex_Mono } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { profile } from "@/data/portfolio";
 import ThemeProviderClient from "@/components/ThemeProviderClient";
-import SiteShell from "@/components/SiteShell";
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  variable: "--font-plex-mono",
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
 const siteUrl = "https://charles-dsouza-portfolio.vercel.app";
 
 export const metadata: Metadata = {
@@ -45,7 +25,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     // suppressHydrationWarning here is the narrow, next-themes-documented case:
     // their inline script sets data-theme on <html> before React hydrates, on
@@ -55,19 +39,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${fraunces.variable} ${inter.variable} ${plexMono.variable}`}
+      className={GeistSans.variable + " " + GeistMono.variable}
     >
-      <body className="font-sans text-on-ink">
+      <body>
         <a
           href="#top"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-brass focus:text-ink-deep focus:px-4 focus:py-2 focus:rounded"
         >
           Skip to content
         </a>
-        <div className="grid-bg" aria-hidden="true" />
-        <ThemeProviderClient>
-          <SiteShell>{children}</SiteShell>
-        </ThemeProviderClient>
+
+        <ThemeProviderClient>{children}</ThemeProviderClient>
       </body>
     </html>
   );

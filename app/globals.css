@@ -1,161 +1,616 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* ---------- Theme tokens ----------
-   Three themes, same token names, different values. Components reference
-   tokens (bg-ink, text-brass, ...) and never a literal hex, so switching
-   [data-theme] on <html> repaints the whole site with no re-render needed.
-   Values are "R G B" (space-separated) for Tailwind's <alpha-value> support.
-   Contrast-checked against WCAG AA (4.5:1 text, 3:1 large text) — see the
-   project notes for the actual ratios. */
-
-:root,
-[data-theme="blueprint"] {
-  --c-ink: 15 35 64;
-  --c-ink-deep: 10 26 48;
-  --c-paper: 243 238 224;
-  --c-paper-dim: 233 226 207;
-  --c-brass: 201 154 69;
-  --c-brass-bright: 224 181 99;
-  --c-oxblood: 154 74 63;
-  --c-on-ink: 236 228 208;
-  --c-on-ink-dim: 168 180 196;
-  --c-on-paper: 26 35 50;
-  --c-on-paper-dim: 91 86 71;
-  --grid-line: 201, 154, 69;
-  --grid-line-dim: 236, 228, 208;
+:root {
+  --bg: #07090e;
+  --fg: #f6f8ff;
+  --muted: #b2bac9;
+  --accent: #88adff;
+  --button: #315ee2;
+  --surface: #10141d;
+  color-scheme: dark;
 }
-
 [data-theme="terminal"] {
-  --c-ink: 5 18 11;
-  --c-ink-deep: 2 8 6;
-  --c-paper: 14 33 24;
-  --c-paper-dim: 19 42 30;
-  --c-brass: 54 227 143;
-  --c-brass-bright: 141 255 196;
-  --c-oxblood: 255 179 71;
-  --c-on-ink: 216 255 231;
-  --c-on-ink-dim: 121 181 150;
-  --c-on-paper: 201 247 221;
-  --c-on-paper-dim: 95 149 121;
-  --grid-line: 54, 227, 143;
-  --grid-line-dim: 141, 255, 196;
+  --bg: #060d0c;
+  --fg: #e7fff6;
+  --muted: #b1cec3;
+  --accent: #6cf3ba;
+  --button: #087451;
+  --surface: #101e19;
 }
-
 [data-theme="paper"] {
-  --c-ink: 246 241 228;
-  --c-ink-deep: 236 228 208;
-  --c-paper: 15 35 64;
-  --c-paper-dim: 10 26 48;
-  --c-brass: 112 74 10;
-  --c-brass-bright: 138 90 26;
-  --c-oxblood: 122 54 44;
-  --c-on-ink: 29 36 48;
-  --c-on-ink-dim: 92 104 120;
-  --c-on-paper: 236 228 208;
-  --c-on-paper-dim: 168 180 196;
-  --grid-line: 112, 74, 10;
-  --grid-line-dim: 29, 36, 48;
+  --bg: #f8f7f2;
+  --fg: #141a25;
+  --muted: #495469;
+  --accent: #214dbd;
+  --button: #244dc2;
+  --surface: white;
+  color-scheme: light;
 }
-
 html {
   scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+  scroll-padding-top: 80px;
 }
-
-html,
 body {
-  max-width: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), sans-serif;
+  --line: color-mix(in srgb, var(--fg) 16%, transparent);
+  overflow-x: clip;
 }
-
-/* Never let anything push the page wider than the screen. On phones, a single
-   element that overflows makes the browser widen the whole layout viewport,
-   which shifts every fixed element (including the loading screen) off-centre.
-   `clip` is used where supported because, unlike `hidden`, it does not turn
-   html/body into scroll containers. */
-body {
-  background-color: rgb(var(--c-ink));
-  overflow-x: hidden;
-  transition: background-color 0.3s ease;
+.wrap {
+  width: min(86%, 1330px);
+  margin: auto;
 }
-
-@supports (overflow: clip) {
-  html,
-  body {
-    overflow-x: clip;
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+nav,
+.actions,
+.switch,
+.baseline,
+.baseline div,
+.heading,
+.controls,
+.picker,
+.tags,
+.label {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  height: 80px;
+  gap: 26px;
+}
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  font-size: 32px;
+  line-height: 1;
+}
+.brand span,
+h1 span,
+h2 span,
+small {
+  color: var(--accent);
+}
+nav {
+  margin: auto;
+  gap: clamp(18px, 3vw, 56px);
+  color: var(--muted);
+  font-size: 15px;
+}
+a,
+button,
+summary {
+  transition:
+    color 0.22s,
+    background 0.22s,
+    transform 0.3s,
+    border-color 0.3s;
+  cursor: pointer;
+}
+a:hover,
+button:hover,
+summary:hover {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.switch button {
+  width: 30px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.switch i {
+  height: 15px;
+  width: 15px;
+  border-radius: 50%;
+  background: #719aff;
+}
+.terminal i {
+  background: #64dcac;
+}
+.paper i {
+  background: #eee9d8;
+}
+[data-theme="blueprint"] .blueprint i,
+[data-theme="terminal"] .terminal i,
+[data-theme="paper"] .paper i {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 4px var(--fg);
+}
+.pill,
+.controls button,
+.pause {
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 500;
+  gap: 18px;
+  padding: 0 24px;
+  min-height: 52px;
+}
+.pill span {
+  font-size: 20px;
+  transition: transform 0.25s;
+}
+.pill:hover span {
+  transform: translateY(3px);
+}
+.contact {
+  min-height: 42px;
+  font-size: 14px;
+  padding: 0 20px;
+  background: var(--fg);
+  color: var(--bg);
+}
+.primary {
+  background: var(--button);
+  color: white;
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px #ffffff45,
+    0 6px 30px color-mix(in srgb, var(--button) 18%, transparent);
+}
+.pill:hover,
+.controls button:hover,
+.pause:hover {
+  background: var(--accent);
+  color: var(--bg);
+  transform: translateY(-3px);
+}
+.burger {
+  display: none;
+}
+.hero {
+  min-height: max(670px, calc(100svh - 81px));
+  display: grid;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  padding: 60px 0 105px;
+}
+.art {
+  position: absolute;
+  width: min(56vw, max(590px, 83svh), 900px);
+  top: 47%;
+  right: min(0px, max(-5vw, -80px));
+  transform: translateY(-50%);
+  z-index: -1;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent
+  );
+}
+.art canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pause {
+  position: absolute;
+  right: 15%;
+  bottom: 19%;
+  padding: 0;
+  width: 40px;
+  min-height: 40px;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--muted);
+}
+.intro {
+  width: fit-content;
+}
+.label,
+.baseline,
+small {
+  font:
+    500 12px var(--font-geist-mono),
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.095em;
+}
+.label {
+  gap: 12px;
+  color: var(--muted);
+}
+.label i {
+  height: 8px;
+  width: 8px;
+  background: var(--accent);
+  box-shadow: 0 0 13px var(--accent);
+}
+h1 {
+  font-size: clamp(84px, 9.8vw, 151px);
+  letter-spacing: -0.062em;
+  font-weight: 600;
+  line-height: 0.88;
+  margin: 32px 0;
+}
+.intro p {
+  color: var(--muted);
+  font-size: clamp(20px, 1.9vw, 32px);
+  letter-spacing: -0.04em;
+}
+.actions {
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 36px;
+}
+.baseline,
+.heading {
+  justify-content: space-between;
+}
+.baseline {
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding: 26px 0;
+}
+.hero .baseline {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+}
+.baseline div {
+  gap: 26px;
+}
+.block-section {
+  padding: clamp(75px, 9vw, 155px) 0;
+  border-bottom: 1px solid var(--line);
+}
+.split {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 4%;
+}
+h2 {
+  font-size: clamp(46px, 5vw, 85px);
+  font-weight: 550;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+h3 {
+  font-size: clamp(23px, 2.2vw, 36px);
+  letter-spacing: -0.04em;
+  font-weight: 550;
+  line-height: 1.18;
+  margin: 10px 0;
+}
+.block-section p {
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.block-section .bio {
+  margin: 0;
+  font-size: clamp(19px, 1.7vw, 28px);
+  letter-spacing: -0.025em;
+}
+.entry + .entry,
+.skill + .skill {
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding-top: 32px;
+}
+.controls {
+  gap: 10px;
+}
+.controls button {
+  font-size: 24px;
+  width: 52px;
+  padding: 0;
+}
+.gallery {
+  position: relative;
+  perspective: 1300px;
+  touch-action: pan-y;
+  aspect-ratio: 2.55;
+  margin: 56px auto 24px;
+}
+.slide {
+  position: absolute;
+  inset: 0 16%;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition:
+    transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.45s;
+  box-shadow: 0 18px 36px #0003;
+}
+.slide img {
+  object-fit: contain;
+}
+.slide[data-pos="0"] {
+  z-index: 2;
+  transform: rotateX(var(--pitch, 0deg)) rotateY(var(--tilt, 0deg));
+}
+.slide[data-pos="-1"] {
+  transform: translateX(-27%) scale(0.78) rotateY(32deg);
+  opacity: 0.5;
+}
+.slide[data-pos="1"] {
+  transform: translateX(27%) scale(0.78) rotateY(-32deg);
+  opacity: 0.5;
+}
+.slide:hover {
+  opacity: 1;
+}
+.pixels {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  pointer-events: none;
+}
+.pixels i {
+  background: var(--accent);
+  animation: pixel 0.32s ease-in both;
+}
+@keyframes pixel {
+  from {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.15);
   }
 }
-
-::selection {
-  background: rgb(var(--c-brass));
-  color: rgb(var(--c-ink-deep));
+.picker {
+  justify-content: center;
+  gap: 22px;
+  color: var(--muted);
+  margin: 32px 0;
 }
-
-/* Static fallback grid, shown until the Three.js canvas (client-only) mounts
-   over it — see components/SceneBackground.tsx. Kept intentionally simple so
-   there's never a blank frame before the heavier scene loads in. */
-.grid-bg {
-  position: fixed;
-  inset: 0;
-  background-image: linear-gradient(rgba(var(--grid-line), 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(var(--grid-line), 0.09) 1px, transparent 1px);
-  background-size: 88px 88px;
-  pointer-events: none;
-  z-index: 0;
-  transition: background-image 0.3s ease;
+.picker button {
+  padding: 10px 0;
+  border-bottom: 2px solid transparent;
 }
-
+.picker [aria-pressed="true"] {
+  color: var(--fg);
+  border-color: var(--accent);
+}
+.detail {
+  max-width: 880px;
+  margin: auto;
+}
+.tags {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 19px 0;
+}
+.tags span {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.tags span:hover {
+  color: var(--accent);
+}
+details {
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+details strong {
+  display: block;
+  color: var(--fg);
+}
+.other {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+  margin-top: 80px;
+}
+.other .detail {
+  margin: 0;
+  border-top: 2px solid var(--accent);
+  padding-top: 24px;
+}
+.skill .tags {
+  margin-bottom: 0;
+}
+footer.block-section {
+  padding-bottom: 0;
+}
+footer h2 {
+  font-size: clamp(66px, 11vw, 180px);
+}
+.email {
+  display: inline-block;
+  font-size: clamp(17px, 3.6vw, 55px);
+  letter-spacing: -0.04em;
+  margin-top: 24px;
+}
+footer .actions {
+  gap: 26px;
+  color: var(--muted);
+}
+footer .baseline {
+  margin-top: 90px;
+}
+@media (max-width: 900px) {
+  .wrap {
+    width: 90%;
+  }
+  .bar {
+    gap: 13px;
+    height: 68px;
+  }
+  .switch {
+    margin-left: auto;
+  }
+  .burger {
+    display: block;
+    font-size: 22px;
+    width: 32px;
+  }
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    padding: 30px 5%;
+    background: var(--bg);
+    font-size: 23px;
+    border-bottom: 1px solid var(--line);
+  }
+  .split {
+    display: flex;
+    flex-direction: column;
+    gap: 38px;
+  }
+  h1 {
+    font-size: 10.5vw;
+  }
+  .art {
+    right: -5vw;
+  }
+  .actions .pill {
+    padding: 0 18px;
+    gap: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .bar {
+    gap: 9px;
+  }
+  .brand {
+    font-size: 26px;
+  }
+  .contact {
+    font-size: 13px;
+    padding: 0 14px;
+    min-height: 39px;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 52px 0 0;
+    min-height: 0;
+  }
+  .art {
+    position: relative;
+    transform: none;
+    top: auto;
+    right: auto;
+    width: min(99vw, 490px);
+    align-self: center;
+    order: 2;
+    margin: -12px 0 -15px;
+  }
+  .pause {
+    right: 8%;
+    bottom: 12%;
+  }
+  .hero .baseline {
+    position: static;
+    order: 3;
+  }
+  h1 {
+    font-size: clamp(73px, 21vw, 116px);
+    margin: 26px 0 22px;
+  }
+  .intro p {
+    font-size: clamp(17px, 5vw, 23px);
+  }
+  .actions {
+    margin-top: 25px;
+    gap: 10px;
+  }
+  .actions .pill {
+    font-size: 14px;
+    min-height: 48px;
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .baseline {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+  .baseline div {
+    gap: 10px;
+  }
+  .other {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    margin-top: 55px;
+  }
+  .heading {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  h2 {
+    font-size: 10vw;
+  }
+  .controls button {
+    width: 40px;
+    min-height: 40px;
+  }
+  .gallery {
+    aspect-ratio: 1.95;
+    margin: 30px 0 0;
+  }
+  .slide {
+    inset: 0 6%;
+    border-radius: 10px;
+  }
+  .slide[data-pos="-1"] {
+    transform: translateX(-17%) scale(0.8) rotateY(20deg);
+  }
+  .slide[data-pos="1"] {
+    transform: translateX(17%) scale(0.8) rotateY(-20deg);
+  }
+  .picker {
+    font-size: 13px;
+    gap: 14px;
+    margin: 14px 0 24px;
+  }
+  footer .actions {
+    gap: 15px;
+    font-size: 14px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-}
-
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid rgb(var(--c-brass-bright));
-  outline-offset: 3px;
-}
-
-@layer components {
-  .wrap {
-    @apply max-w-sheet mx-auto px-5 sm:px-8 relative z-[2];
+  *,
+  *::after,
+  *::before {
+    transition: none !important;
+    animation: none !important;
   }
-  .eyebrow {
-    @apply font-mono text-[11px] tracking-[0.22em] uppercase text-brass flex items-center gap-2.5;
+  .pause,
+  .pixels {
+    display: none;
   }
-  .eyebrow::before {
-    content: "";
-    width: 22px;
-    height: 1px;
-    background: rgb(var(--c-brass));
-    display: inline-block;
-  }
-  /* Section heading row. On phones it wraps into two lines: the small
-     "Sheet 0X ---- scale" label on top, the title underneath at full width.
-     From the sm breakpoint up it is the original single row. */
-  .sheet-divider {
-    @apply flex flex-wrap items-center gap-x-4 gap-y-2 pt-16;
-  }
-  .sheet-num {
-    @apply order-1 font-mono text-[11px] tracking-wide text-brass whitespace-nowrap;
-  }
-  .sheet-title {
-    @apply order-4 basis-full font-serif font-medium text-[26px] leading-tight sm:order-2 sm:basis-auto sm:text-[28px] sm:whitespace-nowrap;
-  }
-  .sheet-rule {
-    @apply order-2 flex-1 h-px min-w-[24px] sm:order-3;
-    background: repeating-linear-gradient(
-      to right,
-      rgb(var(--c-on-ink-dim) / 0.3) 0,
-      rgb(var(--c-on-ink-dim) / 0.3) 6px,
-      transparent 6px,
-      transparent 12px
-    );
-  }
-  .sheet-scale {
-    @apply order-3 font-mono text-[10.5px] text-on-ink-dim whitespace-nowrap sm:order-4;
+  .slide[data-pos="0"] {
+    transform: none;
   }
 }

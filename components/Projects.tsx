@@ -1,90 +1,157 @@
 "use client";
-
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
-import Reveal from "./Reveal";
-import SheetDivider from "./SheetDivider";
 import { projects, type Project } from "@/data/portfolio";
 
-export default function Projects() {
+function Details({ project }: { project: Project }) {
   return (
-    <section id="projects" className="wrap pb-24">
-      <Reveal>
-        <SheetDivider num="Sheet 03" title="Project Index" scale="Selected Work" />
-      </Reveal>
-
-      <div className="mt-9 grid gap-px bg-on-ink/10 border border-on-ink/10">
-        {projects.map((project) => (
-          <Reveal key={project.id}>
-            <ProjectCard project={project} />
-          </Reveal>
+    <div className="detail">
+      <h3>{project.name}</h3>
+      {project.description && <p>{project.description}</p>}
+      <div className="tags">
+        {project.tags.map((tag) => (
+          <span key={tag}>{tag}</span>
         ))}
       </div>
-    </section>
+      <details>
+        <summary>Engineering details</summary>
+        {project.highlights.map((item) => (
+          <p key={item.label}>
+            <strong>{item.label}</strong> {item.value}
+          </p>
+        ))}
+      </details>
+      <a
+        className="pill primary"
+        href={project.linkHref}
+        target="_blank"
+        rel="noopener"
+      >
+        {project.linkLabel} ↗
+      </a>
+    </div>
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
-  const reduced = useReducedMotion();
+export default function Projects() {
+  const [active, setActive] = useState(0);
+  const start = useRef<number | null>(null);
+  const swiped = useRef(false);
+  const gallery = projects.filter((p) => p.image);
+  function step(delta: number) {
+    setActive((i) => (i + delta + gallery.length) % gallery.length);
+  }
   return (
-    <motion.div
-      whileHover={reduced ? undefined : { x: 4 }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
-      className="bg-ink p-5 sm:p-8 grid grid-cols-1 sm:grid-cols-[48px_minmax(0,1fr)] gap-4 sm:gap-7 hover:bg-brass/[.035] transition-colors"
-    >
-      <div className="font-mono text-[13px] text-on-ink-dim pt-1">{project.id}</div>
-      <div className="min-w-0">
-        {/* Thumbnail renders only when an image path is actually set in data/portfolio.ts.
-            Same markup path for every project — no bespoke placeholder per card. */}
-        {project.image && (
-          <div className="mb-4.5 border border-on-ink/20 bg-ink-deep aspect-video max-w-[560px] overflow-hidden relative">
-            <Image
-              src={project.image}
-              alt={`${project.name} screenshot`}
-              fill
-              className="object-contain"
-              sizes="(max-width: 640px) 100vw, 560px"
-            />
-          </div>
-        )}
-
-        <div className="font-serif font-semibold text-xl sm:text-2xl flex items-baseline gap-x-3.5 gap-y-1.5 flex-wrap [overflow-wrap:anywhere]">
-          {project.name}
-          <a
-            href={project.linkHref}
-            target="_blank"
-            rel="noopener"
-            className="font-mono text-[11px] tracking-wide uppercase text-brass border-b border-brass hover:text-brass-bright hover:border-brass-bright pb-px"
-          >
-            {project.linkLabel} ↗
-          </a>
-        </div>
-
-        {project.description && (
-          <p className="mt-2.5 text-[15.5px] leading-relaxed max-w-[68ch]">{project.description}</p>
-        )}
-
-        {project.highlights.length > 0 && (
-          <ul className="mt-2.5 space-y-2 max-w-[68ch]">
-            {project.highlights.map((h) => (
-              <li key={h.label} className="text-[15.5px] leading-relaxed [overflow-wrap:anywhere]">
-                <strong className="font-semibold">{h.label}:</strong> {h.value}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {project.tags.map((tag) => (
-            <span
-              key={tag}
-              className="font-mono text-[10.5px] tracking-wide text-on-ink-dim border border-on-ink/20 px-2.5 py-1 rounded-sm max-w-full [overflow-wrap:anywhere]"
-            >
-              {tag}
-            </span>
-          ))}
+    <section id="projects" className="wrap block-section">
+      <div className="heading">
+        <h2>
+          Selected work<span>.</span>
+        </h2>
+        <div className="controls">
+          <button aria-label="Previous project" onClick={() => step(-1)}>
+            ←
+          </button>
+          <button aria-label="Next project" onClick={() => step(1)}>
+            →
+          </button>
         </div>
       </div>
-    </motion.div>
+      <div
+        className="gallery"
+        role="group"
+        aria-label="Project gallery"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") step(-1);
+          if (e.key === "ArrowRight") step(1);
+        }}
+        onPointerDown={(e) => {
+          start.current = e.clientX;
+          swiped.current = false;
+        }}
+        onPointerCancel={() => {
+          start.current = null;
+        }}
+        onPointerUp={(e) => {
+          if (
+            start.current !== null &&
+            Math.abs(start.current - e.clientX) > 45
+          ) {
+            swiped.current = true;
+            step(Math.sign(start.current - e.clientX));
+          }
+          start.current = null;
+        }}
+      >
+        {gallery.map((p, i) => {
+          const pos = ((i - active + gallery.length + 1) % gallery.length) - 1;
+          return (
+            <button
+              className="slide"
+              key={p.id}
+              data-pos={pos}
+              aria-label={p.name}
+              aria-pressed={pos === 0}
+              onClick={(e) => {
+                if (!swiped.current || e.detail === 0) setActive(i);
+              }}
+              onPointerMove={(e) => {
+                if (pos !== 0 || e.pointerType !== "mouse") return;
+                const box = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty(
+                  "--tilt",
+                  ((e.clientX - box.left) / box.width - 0.5) * 12 + "deg",
+                );
+                e.currentTarget.style.setProperty(
+                  "--pitch",
+                  (0.5 - (e.clientY - box.top) / box.height) * 12 + "deg",
+                );
+              }}
+              onPointerLeave={(e) => {
+                e.currentTarget.removeAttribute("style");
+              }}
+            >
+              <Image
+                src={p.image!}
+                alt=""
+                fill
+                sizes="(max-width: 700px) 85vw, 60vw"
+                draggable={false}
+              />
+              {pos === 0 && (
+                <span className="pixels" aria-hidden="true">
+                  {Array.from({ length: 72 }, (_, j) => (
+                    <i
+                      key={j}
+                      style={{ animationDelay: ((j * 37) % 71) * 3 + "ms" }}
+                    />
+                  ))}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <div className="picker">
+        {gallery.map((p, i) => (
+          <button
+            key={p.id}
+            aria-pressed={i === active}
+            onClick={() => setActive(i)}
+          >
+            {p.name.split(/:| —/)[0]}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        <Details key={active} project={gallery[active]!} />
+      </div>
+      <div className="other">
+        {projects
+          .filter((p) => !p.image)
+          .map((p) => (
+            <Details project={p} key={p.id} />
+          ))}
+      </div>
+    </section>
   );
 }
