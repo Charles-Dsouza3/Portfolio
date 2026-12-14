@@ -1,4 +1,5 @@
 "use client";
+import { connectRotation } from "./rotation";
 import { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 
@@ -37,12 +38,14 @@ function sculpture(rings: number) {
 export default function Particles({ paused }: { paused: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { theme } = useTheme();
-  const rotation = useRef({ angle: 0, rx: 0, ry: 0 });
+  const angle = useRef(0);
+  const view = useRef({ pitch: 0, yaw: 0 });
+  const stopped = useRef(paused);
 
   useEffect(() => {
     const el = ref.current!;
     const ctx = el.getContext("2d")!;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
     const points = sculpture(el.clientWidth < 540 ? 340 : 560);
     const colors = Array.from({ length: 32 }, (_, i) => {
       const hue = theme === "terminal" ? 155 : 220;
@@ -56,82 +59,60 @@ export default function Particles({ paused }: { paused: boolean }) {
         ")"
       );
     });
-    let angle = rotation.current.angle,
-      targetX = rotation.current.rx,
-      targetY = rotation.current.ry,
-      rx = targetX,
-      ry = targetY,
-      frame = 0,
-      last = 0,
-      visible = true;
-    function draw(time: number) {
-      if (!visible) return;
-      if (!paused && !motion.matches) frame = requestAnimationFrame(draw);
-      if (time && time - last < 32) return;
-      angle += Math.min(50, time - last) * 0.00016;
-      last = time;
-      rx += (targetX - rx) * 0.08;
-      ry += (targetY - ry) * 0.08;
-      const size = el.width;
-      ctx.clearRect(0, 0, size, size);
-      const cos = Math.cos(angle + 0.48 + rx),
-        sin = Math.sin(angle + 0.48 + rx);
-      const tilt = 0.52 + Math.sin(angle * 1.8) * 0.27 + ry;
-      const ct = Math.cos(tilt),
-        st = Math.sin(tilt);
-      const groups = colors.map(() => new Path2D());
-      for (const p of points) {
-        const x = p.x * cos - p.y * sin,
-          y = p.x * sin + p.y * cos;
-        const depth = y * st + p.z * ct;
-        const scale = size / (8 - depth * 0.37);
-        const brightness = Math.max(
-          0,
-          Math.min(31, Math.floor(7 + p.light * 16 + depth * 4)),
-        );
-        const pixel = ((1.1 + brightness * 0.047) * size) / 700;
-        groups[brightness]!.rect(
-          size * 0.5 + x * scale,
-          size * 0.5 + (y * ct - p.z * st) * scale,
-          pixel,
-          pixel,
-        );
-      }
-      groups.forEach((path, i) => {
-        ctx.fillStyle = colors[i]!;
-        ctx.fill(path);
-      });
-    }
-    function refresh() {
-      cancelAnimationFrame(frame);
-      el.width = el.height = Math.min(
-        1400,
-        Math.round(el.clientWidth * Math.min(devicePixelRatio, 2)),
-      );
-      last = 0;
-      draw(0);
-    }
-    function move(e: PointerEvent) {
-      const box = el.getBoundingClientRect();
-      targetX = (e.clientX - box.left) / box.width - 0.5;
-      targetY = (e.clientY - box.top) / box.height - 0.5;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = Boolean(entry?.isIntersecting);
-      refresh();
-    });
-    observer.observe(el);
-    window.addEventListener("resize", refresh);
-    el.addEventListener("pointermove", move);
-    motion.addEventListener("change", refresh);
-    return () => {
-      rotation.current = { angle, rx, ry };
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", refresh);
-      el.removeEventListener("pointermove", move);
-      motion.removeEventListener("change", refresh);
-    };
-  }, [theme, paused]);
-  return <canvas ref={ref} aria-hidden="true" />;
+    return connectRotation(
+      el,
+      stopped,
+      (size) => {
+        el.width = el.height = Math.min(1400, size);
+      },
+      ({ pitch, yaw }, delta) => {
+        angle.current += delta * 0.00016;
+        const size = el.width;
+        ctx.clearRect(0, 0, size, size);
+        const cos = Math.cos(angle.current + 0.48),
+          sin = Math.sin(angle.current + 0.48);
+        const tilt = 0.52 + Math.sin(angle.current * 1.8) * 0.27 + pitch;
+        const ct = Math.cos(tilt),
+          st = Math.sin(tilt);
+        const cy = Math.cos(yaw),
+          sy = Math.sin(yaw);
+        const groups = colors.map(() => new Path2D());
+        for (const p of points) {
+          const x = p.x * cos - p.y * sin,
+            y = p.x * sin + p.y * cos;
+          const z = y * st + p.z * ct;
+          const depth = z * cy - x * sy;
+          const scale = size / (8 - depth * 0.37);
+          const brightness = Math.max(
+            0,
+            Math.min(31, Math.floor(7 + p.light * 16 + depth * 4)),
+          );
+          const pixel = ((1.1 + brightness * 0.047) * size) / 700;
+          groups[brightness]!.rect(
+            size * 0.5 + (x * cy + z * sy) * scale,
+            size * 0.5 + (y * ct - p.z * st) * scale,
+            pixel,
+            pixel,
+          );
+        }
+        groups.forEach((path, i) => {
+          ctx.fillStyle = colors[i]!;
+          ctx.fill(path);
+        });
+      },
+      view.current,
+    );
+  }, [theme]);
+  useEffect(() => {
+    stopped.current = paused;
+    ref.current?.dispatchEvent(new Event("playbackchange"));
+  }, [paused]);
+  return (
+    <canvas
+      ref={ref}
+      role="img"
+      tabIndex={0}
+      aria-label="Particle sculpture. Drag or use arrow keys to rotate the view."
+    />
+  );
 }

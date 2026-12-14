@@ -1,4 +1,5 @@
 "use client";
+import { connectRotation } from "./rotation";
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import StarFallback from "./StarFallback";
@@ -154,93 +155,20 @@ export default function NeutronStar({ paused }: { paused: boolean }) {
     const { scene, axis, orientation, field } = buildPulsar();
     const camera = new T.PerspectiveCamera(44, 1, 0.1, 40);
     camera.position.z = 10;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false,
-      frame = 0,
-      last = 0;
-    let pitch = 0,
-      yaw = 0,
-      hoverX = 0,
-      hoverY = 0;
-    let drag: { x: number; y: number; id: number } | null = null;
-    function draw(time: number) {
-      if (!visible) return;
-      const spinning = !motion.matches && !stopped.current;
-      const factor = motion.matches ? 1 : 0.13;
-      const dx = pitch + hoverY - orientation.rotation.x;
-      const dy = yaw + hoverX - orientation.rotation.y;
-      orientation.rotation.x += dx * factor;
-      orientation.rotation.y += dy * factor;
-      field.rotation.y = orientation.rotation.y * 0.06;
-      field.rotation.x = orientation.rotation.x * 0.06;
-      if (spinning) axis.rotation.y += Math.min(45, time - last) * 0.008;
-      last = time;
-      renderer.render(scene, camera);
-      if (spinning || Math.abs(dx) + Math.abs(dy) > 0.001)
-        frame = requestAnimationFrame(draw);
-      else frame = 0;
-    }
-    function wake() {
-      if (visible && !frame) frame = requestAnimationFrame(draw);
-    }
-    function resize() {
-      const size = Math.min(
-        1500,
-        Math.round(canvas.clientWidth * devicePixelRatio),
-      );
-      renderer.setSize(size, size, false);
-      wake();
-    }
-    function down(e: PointerEvent) {
-      canvas.setPointerCapture(e.pointerId);
-      drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    }
-    function move(e: PointerEvent) {
-      const rect = canvas.getBoundingClientRect();
-      if (drag && drag.id === e.pointerId) {
-        yaw += ((e.clientX - drag.x) * 5) / rect.width;
-        pitch += ((e.clientY - drag.y) * 5) / rect.height;
-        drag.x = e.clientX;
-        drag.y = e.clientY;
-      } else if (!motion.matches && e.pointerType === "mouse") {
-        hoverX = ((e.clientX - rect.left) / rect.width - 0.5) * 1.4;
-        hoverY = ((e.clientY - rect.top) / rect.height - 0.5) * 1.4;
-      }
-      wake();
-    }
-    function end() {
-      drag = null;
-    }
-    function keyboard(e: KeyboardEvent) {
-      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key))
-        return;
-      e.preventDefault();
-      if (e.key === "ArrowLeft") yaw -= 0.2;
-      if (e.key === "ArrowRight") yaw += 0.2;
-      if (e.key === "ArrowUp") pitch -= 0.2;
-      if (e.key === "ArrowDown") pitch += 0.2;
-      wake();
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = !!entry?.isIntersecting;
-      cancelAnimationFrame(frame);
-      frame = 0;
-      if (visible) resize();
-    });
-    observer.observe(canvas);
-    const controller = new AbortController();
-    const options = { signal: controller.signal };
-    window.addEventListener("resize", resize, options);
-    motion.addEventListener("change", wake, options);
-    canvas.addEventListener("pointerdown", down, options);
-    canvas.addEventListener("pointermove", move, options);
-    canvas.addEventListener("lostpointercapture", end, options);
-    canvas.addEventListener("keydown", keyboard, options);
-    canvas.addEventListener("playbackchange", wake, options);
+    const disconnect = connectRotation(
+      canvas,
+      stopped,
+      (size) => renderer.setSize(size, size, false),
+      ({ pitch, yaw }, delta) => {
+        orientation.rotation.set(pitch, yaw, 0);
+        field.rotation.y = yaw * 0.06;
+        field.rotation.x = pitch * 0.06;
+        axis.rotation.y += delta * 0.008;
+        renderer.render(scene, camera);
+      },
+    );
     return () => {
-      controller.abort();
-      observer.disconnect();
-      cancelAnimationFrame(frame);
+      disconnect();
       scene.traverse((child) => {
         if (
           child instanceof T.Mesh ||
@@ -263,7 +191,6 @@ export default function NeutronStar({ paused }: { paused: boolean }) {
       ref={ref}
       role="img"
       tabIndex={0}
-      style={{ touchAction: "none", cursor: "grab" }}
       aria-label="Rotating neutron star. Drag or use arrow keys to rotate the view."
     />
   );

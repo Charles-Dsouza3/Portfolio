@@ -1,4 +1,5 @@
 "use client";
+import { connectRotation } from "./rotation";
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 
@@ -425,6 +426,7 @@ export default function Helmet({ paused }: { paused: boolean }) {
   const stopped = useRef(paused);
   useEffect(() => {
     stopped.current = paused;
+    ref.current?.dispatchEvent(new Event("playbackchange"));
   }, [paused]);
   useEffect(() => {
     const canvas = ref.current!;
@@ -463,53 +465,19 @@ export default function Helmet({ paused }: { paused: boolean }) {
     const rim = new T.DirectionalLight(0x93cfff, 1.6);
     rim.position.set(2, 3, -4);
     scene.add(key, rim);
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0,
-      last = 0,
-      angle = -0.65,
-      visible = false,
-      pitch = 0,
-      yaw = 0;
-    function draw(time: number) {
-      if (!visible) return;
-      frame = requestAnimationFrame(draw);
-      if (stopped.current || motion.matches || time - last < 15) return;
-      angle += Math.min(60, time - last) * 0.00033;
-      last = time;
-      model.rotation.y += (angle + yaw - model.rotation.y) * 0.12;
-      model.rotation.x += (pitch - model.rotation.x) * 0.12;
-      renderer.render(scene, camera);
-    }
-    model.rotation.y = angle;
-    function resize() {
-      const size = Math.min(
-        1400,
-        Math.round(canvas.clientWidth * devicePixelRatio),
-      );
-      renderer.setSize(size, size, false);
-      renderer.render(scene, camera);
-    }
-    function move(e: PointerEvent) {
-      const rect = canvas.getBoundingClientRect();
-      yaw = (e.clientX - rect.left) / rect.width - 0.5;
-      pitch = ((e.clientY - rect.top) / rect.height - 0.5) * 0.65;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = !!entry?.isIntersecting;
-      cancelAnimationFrame(frame);
-      if (visible) {
-        resize();
-        frame = requestAnimationFrame(draw);
-      }
-    });
-    observer.observe(canvas);
-    window.addEventListener("resize", resize);
-    canvas.addEventListener("pointermove", move);
+    let angle = -0.65;
+    const disconnect = connectRotation(
+      canvas,
+      stopped,
+      (size) => renderer.setSize(size, size, false),
+      ({ pitch, yaw }, delta) => {
+        angle += delta * 0.00033;
+        model.rotation.set(pitch, angle + yaw, 0);
+        renderer.render(scene, camera);
+      },
+    );
     return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
-      canvas.removeEventListener("pointermove", move);
+      disconnect();
       model.traverse((child) => {
         if (child instanceof T.Mesh) {
           child.geometry.dispose();
@@ -530,6 +498,11 @@ export default function Helmet({ paused }: { paused: boolean }) {
       />
     );
   return (
-    <canvas ref={ref} role="img" aria-label="Rotating Master Chief helmet" />
+    <canvas
+      ref={ref}
+      role="img"
+      tabIndex={0}
+      aria-label="Master Chief helmet. Drag or use arrow keys to rotate the view."
+    />
   );
 }

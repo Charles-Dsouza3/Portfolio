@@ -767,3 +767,10 @@ footer .baseline {
     width: 32px;
   }
 }
+.art canvas[tabindex] {
+  touch-action: none;
+  cursor: grab;
+}
+.art canvas[tabindex]:active {
+  cursor: grabbing;
+}
