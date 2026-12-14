@@ -671,3 +671,62 @@ footer .baseline {
     display: none;
   }
 }
+.scene-options {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  border-radius: 32px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 4px;
+  font-size: 14px;
+}
+.scene-options button {
+  padding: 0 16px;
+  min-height: 40px;
+  border-radius: 24px;
+}
+.scene-options [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bg);
+}
+.scene-options .pause {
+  position: static;
+  padding: 0;
+  margin-left: 4px;
+}
+.art canvas {
+  transform: translateY(-4%) scale(0.88);
+}
+@media (max-width: 700px) {
+  .art {
+    margin: 0 0 14px;
+  }
+  .scene-options {
+    bottom: 0;
+  }
+}
+@media (min-width: 701px) {
+  .art {
+    width: min(56vw, max(559px, calc(100svh - 168px)), 900px);
+  }
+}
+.scene-options {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .scene-options button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .scene-options .pause {
+    padding: 0;
+  }
+}
+.helmet-fallback {
+  width: 100%;
+  transform: translateY(-4%) scale(0.88);
+}
