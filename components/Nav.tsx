@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { navLinks } from "@/data/portfolio";
+import Music from "./Music";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Nav() {
@@ -36,6 +37,7 @@ export default function Nav() {
             ))}
         </nav>
         <ThemeToggle />
+        <Music />
         <a
           className="pill contact"
           href="#contact"
