@@ -4,9 +4,9 @@ import Helmet from "./Helmet";
 import Particles from "./Particles";
 import NeutronStar from "./NeutronStar";
 const modes = [
-  { label: "Helmet", Scene: Helmet },
   { label: "Particles", Scene: Particles },
   { label: "Neutron star", Scene: NeutronStar },
+  { label: "Helmet", Scene: Helmet },
 ];
 export default function SceneBackground() {
   const [active, setActive] = useState(modes[0]!);
