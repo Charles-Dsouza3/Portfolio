@@ -12,7 +12,7 @@ export const profile = {
   phoneHref: "+919820805259",
   linkedin: "https://www.linkedin.com/in/charles-dsouza26/",
   github: "https://github.com/Charles-Dsouza3",
-  resumeHref: "/Charles_Dsouza_Resume-7645056e8a91.pdf",
+  resumeHref: "/Charles_Dsouza_Resume-9eaa5a2e21b4.pdf",
   summary:
     "I’m an applied AI and full-stack engineer. I build web applications and AI workflows that help people find, understand, and act on information. My stack includes React, Next.js, and TypeScript for interfaces, Python and FastAPI or Node.js and Express for APIs, and PostgreSQL and ChromaDB for data storage and retrieval. I use LangChain and LangGraph to build agentic workflows and RAGAS to evaluate retrieval and response quality. I take projects from design through testing and deployment, with the goal of making them reliable enough for people to use in real workflows.",
 };
