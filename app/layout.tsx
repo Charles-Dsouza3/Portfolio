@@ -50,7 +50,10 @@ export default function RootLayout({
           Skip to content
         </a>
 
-        <ThemeProviderClient>{children}</ThemeProviderClient>
+        <ThemeProviderClient>
+          <AuroraBackground />
+          {children}
+        </ThemeProviderClient>
       </body>
     </html>
   );
