@@ -112,12 +112,12 @@ export const projects: Project[] = [
   },
   {
     id: "P-04",
-    name: "House Lights: A Full-Stack Event Ticket Booking Platform",
+    name: "BookEase: A Full-Stack Event Ticket Booking Platform",
     linkLabel: "Live Demo",
     linkHref: "https://house-lights-charles.onrender.com",
-    image: "/images/project-03-house-lights.png",
+    image: "/images/project-03-bookease.png",
     description:
-      "Two customers can see the same seat as available and try to reserve it at the same time. House Lights brings event discovery, showtime selection, seat picking, checkout, and booking history into one responsive React interface, and lets organizers manage their own events without being able to change another organizer's listings.",
+      "Two customers can see the same seat as available and try to reserve it at the same time. BookEase brings event discovery, showtime selection, seat picking, checkout, and booking history into one responsive React interface, and lets organizers manage their own events without being able to change another organizer's listings.",
     highlights: [
       { label: "Architecture & Stack", value: "Responsive React interface backed by a FastAPI API and PostgreSQL, deployed on Render." },
       { label: "Booking Integrity", value: "FastAPI uses database transactions to check seat availability and save bookings. Each showing has its own seat inventory, so the same seat can be booked once at each showing of a movie." },
