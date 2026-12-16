@@ -796,12 +796,18 @@ body {
 
 .aurora-video {
   position: absolute;
-  inset: 0;
-  width: 100%;
+
+  top: 0;
+  left: 50%;
+
+  width: 162%;
   height: 100%;
+  max-width: none;
 
   object-fit: cover;
   object-position: center 30%;
+
+  transform: translateX(-50%) scale(1.02);
 
   opacity: 0.22;
 
@@ -809,8 +815,6 @@ body {
     blur(3px)
     saturate(1.15)
     brightness(0.95);
-
-  transform: scale(1.04);
 }
 
 /* Maintain text readability */
