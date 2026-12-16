@@ -85,15 +85,23 @@ export default function Projects() {
         {gallery.map((p, i) => {
           const pos = ((i - active + gallery.length + 1) % gallery.length) - 1;
           return (
-            <button
+            <a
+              href={p.linkHref}
+              target="_blank"
+              rel="noopener"
+              draggable={false}
               className="slide"
               key={p.id}
               data-pos={pos}
               hidden={pos > 1}
-              aria-label={p.name}
-              aria-pressed={pos === 0}
+              aria-label={`${p.name} — ${p.linkLabel} (opens in a new tab)`}
+              aria-current={pos === 0 ? "true" : undefined}
               onClick={(e) => {
-                if (!swiped.current || e.detail === 0) setActive(i);
+                if (swiped.current && e.detail !== 0) {
+                  e.preventDefault();
+                  return;
+                }
+                setActive(i);
               }}
               onPointerMove={(e) => {
                 if (pos !== 0 || e.pointerType !== "mouse") return;
@@ -118,7 +126,7 @@ export default function Projects() {
                 sizes="(max-width: 700px) 85vw, 60vw"
                 draggable={false}
               />
-              {pos === 0 && (
+                            {pos === 0 && (
                 <span className="pixels" aria-hidden="true">
                   {Array.from({ length: 72 }, (_, j) => (
                     <i
@@ -128,7 +136,7 @@ export default function Projects() {
                   ))}
                 </span>
               )}
-            </button>
+            </a>
           );
         })}
       </div>
