@@ -114,7 +114,7 @@ export const projects: Project[] = [
     id: "P-04",
     name: "BookEase: A Full-Stack Event Ticket Booking Platform",
     linkLabel: "Live Demo",
-    linkHref: "https://house-lights-charles.onrender.com",
+    linkHref: "https://bookease-charles.onrender.com",
     image: "/images/project-03-bookease.png",
     description:
       "Two customers can see the same seat as available and try to reserve it at the same time. BookEase brings event discovery, showtime selection, seat picking, checkout, and booking history into one responsive React interface, and lets organizers manage their own events without being able to change another organizer's listings.",
