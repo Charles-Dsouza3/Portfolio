@@ -1,107 +1,480 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import "./sections.css";
 
-// Keep the snap target stationary. Only animate the content inside it.
-function reveal(panel: HTMLElement, forward: boolean, viewport: number) {
-  const height = panel.offsetHeight;
-  const visible = Math.min(height, viewport);
-  // On a long panel, reveal the end the visitor is actually entering.
-  const center = forward ? visible * .57 : height - visible * .57;
-  const half = visible * (forward ? .085 : .055);
-  const side = forward ? 40 : 30;
-  const origin = `50% ${center}px`;
-  return panel.animate(
-    [
-      {
-        clipPath: `inset(${center-half}px ${side}% ${height-center-half}px round 22px)`,
-        transform: forward ? "translateY(24px) scale(.78)" : "translateY(-20px) scale(.86)",
-        transformOrigin: origin,
-        opacity: .28,
-      },
-      {
-        clipPath: "inset(-12% -12% -12% round 0px)",
-        transform: "translateY(0) scale(1)",
-        transformOrigin: origin,
-        opacity: 1,
-      },
-    ],
+type MotionPreset =
+  | "rise"
+  | "left"
+  | "right"
+  | "focus"
+  | "aperture"
+  | "unfold"
+  | "assemble"
+  | "magnetic";
+
+type MotionRule = {
+  selector: string;
+  preset: MotionPreset;
+  duration?: number;
+  delay?: number;
+  stagger?: number;
+};
+
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+const PRESETS: Record<MotionPreset, Keyframe[]> = {
+  rise: [
     {
-      id: forward ? "chapter-next" : "chapter-previous",
-      duration: 820,
-      easing: "cubic-bezier(.65,0,.18,1)",
+      opacity: 0,
+      transform: "translate3d(0, 32px, 0)",
     },
-  );
-}
+    {
+      opacity: 1,
+      transform: "translate3d(0, 0, 0)",
+    },
+  ],
+
+  left: [
+    {
+      opacity: 0,
+      transform: "translate3d(-36px, 0, 0)",
+    },
+    {
+      opacity: 1,
+      transform: "translate3d(0, 0, 0)",
+    },
+  ],
+
+  right: [
+    {
+      opacity: 0,
+      transform: "translate3d(36px, 0, 0)",
+    },
+    {
+      opacity: 1,
+      transform: "translate3d(0, 0, 0)",
+    },
+  ],
+
+  focus: [
+    {
+      opacity: 0,
+      transform: "translate3d(0, 20px, 0) scale(0.96)",
+      filter: "blur(5px)",
+    },
+    {
+      opacity: 1,
+      transform: "translate3d(0, 0, 0) scale(1)",
+      filter: "blur(0px)",
+    },
+  ],
+
+  aperture: [
+    {
+      opacity: 0,
+      clipPath: "inset(12% 18% 12% 18% round 18px)",
+      transform: "scale(0.94)",
+    },
+    {
+      opacity: 1,
+      clipPath: "inset(0% -15% -20% -15% round 0px)",
+      transform: "scale(1)",
+    },
+  ],
+
+  unfold: [
+    {
+      opacity: 0,
+      transform: "translate3d(-18px, 0, 0)",
+      clipPath: "inset(0 100% 0 0)",
+    },
+    {
+      opacity: 1,
+      transform: "translate3d(0, 0, 0)",
+      clipPath: "inset(0 0% 0 0)",
+    },
+  ],
+
+  assemble: [
+    {
+      opacity: 0,
+      transform: "translate3d(0, 16px, 0) scale(0.92)",
+    },
+    {
+      opacity: 1,
+      transform: "translate3d(0, 0, 0) scale(1)",
+    },
+  ],
+
+  magnetic: [
+    {
+      opacity: 0,
+      transform: "translate3d(0, 24px, 0) scale(0.95)",
+    },
+    {
+      opacity: 1,
+      transform: "translate3d(0, 0, 0) scale(1)",
+    },
+  ],
+};
+
+const RULES: MotionRule[] = [
+  // HERO — Cinematic typography
+
+  {
+    selector: "#top .intro .label",
+    preset: "rise",
+    duration: 550,
+  },
+  {
+    selector: "#top h1",
+    preset: "rise",
+    duration: 950,
+    delay: 80,
+  },
+  {
+    selector: "#top .intro > p",
+    preset: "focus",
+    duration: 750,
+    delay: 180,
+  },
+  {
+    selector: "#top .actions",
+    preset: "rise",
+    duration: 700,
+    delay: 260,
+  },
+  {
+    selector: "#top .baseline",
+    preset: "rise",
+    duration: 650,
+    delay: 320,
+  },
+
+  // ABOUT — Convergence
+
+  {
+    selector: "#about > h2",
+    preset: "left",
+    duration: 850,
+  },
+  {
+    selector: "#about .bio",
+    preset: "right",
+    duration: 950,
+    delay: 100,
+  },
+
+  // EXPERIENCE — Timeline assembly
+
+  {
+    selector: "#experience > h2",
+    preset: "left",
+    duration: 800,
+  },
+  {
+    selector: "#experience .entry",
+    preset: "rise",
+    duration: 800,
+    stagger: 100,
+  },
+
+  // PROJECTS — Cinematic aperture
+
+  {
+    selector: "#projects .heading",
+    preset: "rise",
+    duration: 800,
+  },
+  {
+    selector: "#projects .gallery",
+    preset: "aperture",
+    duration: 1050,
+  },
+  {
+    selector: "#projects .picker",
+    preset: "rise",
+    duration: 650,
+  },
+  {
+    selector: '#projects > [aria-live="polite"]',
+    preset: "focus",
+    duration: 800,
+  },
+  {
+    selector: "#projects .other > .detail",
+    preset: "rise",
+    duration: 750,
+    stagger: 100,
+  },
+
+  // SKILLS — Constellation assembly
+
+  {
+    selector: "#skills > h2",
+    preset: "left",
+    duration: 800,
+  },
+  {
+    selector: "#skills .skill > strong",
+    preset: "rise",
+    duration: 650,
+  },
+  {
+    selector: "#skills .skill .tags > span",
+    preset: "assemble",
+    duration: 500,
+    stagger: 35,
+  },
+
+  // EDUCATION — Blueprint unfolding
+
+  {
+    selector: "#education > h2",
+    preset: "left",
+    duration: 850,
+  },
+  {
+    selector: "#education .entry",
+    preset: "unfold",
+    duration: 900,
+    stagger: 100,
+  },
+
+  // CONTACT — Magnetic convergence
+
+  {
+    selector: "#contact > h2",
+    preset: "magnetic",
+    duration: 1000,
+  },
+  {
+    selector: "#contact .email",
+    preset: "focus",
+    duration: 800,
+  },
+  {
+    selector: "#contact .actions > a",
+    preset: "magnetic",
+    duration: 650,
+    stagger: 70,
+  },
+  {
+    selector: "#contact .baseline",
+    preset: "rise",
+    duration: 650,
+  },
+];
 
 export default function SectionMotion() {
-  const backdrop = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const layer = backdrop.current!;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const sections = Array.from(document.querySelectorAll<HTMLElement>(".chapter"));
-    const header = document.querySelector("header");
-    let current = 0;
-    let lastY = window.scrollY;
-    let frame = 0;
-    let animation: Animation | undefined;
+    const preference = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
 
-    function update(animate: boolean) {
-      frame = 0;
-      const top = header?.offsetHeight ?? 0;
-      const viewport = innerHeight - top;
-      const bounds = sections[current]?.getBoundingClientRect();
-      if (!bounds) return;
-      // Begin as the incoming edge appears, before text scrolls into view.
-      // Keep the current chapter throughout its entire readable height.
-      const margin = viewport * .12;
-      const delta = window.scrollY - lastY;
-      lastY = window.scrollY;
-      const line = !animate ? top + viewport / 2
-        : delta > 0 && bounds.bottom < innerHeight - margin
-        ? innerHeight - margin
-        : delta < 0 && bounds.top > top + margin ? top + margin : null;
-      if (line === null) return;
-      const next = sections.findIndex((section) => {
-        const rect = section.getBoundingClientRect();
-        return rect.top <= line && rect.bottom > line;
-      });
-      if (next < 0 || next === current) return;
-      const forward = next > current;
-      const outgoing = sections[current]?.querySelector<HTMLElement>("[data-sky]");
-      current = next;
-      layer.hidden = true;
-      animation?.cancel();
-      const panel = sections[next]?.firstElementChild;
-      if (animate && !motion.matches && panel instanceof HTMLElement) {
-        // Fill the cutout with only the last scene, never a global video.
-        if (outgoing) {
-          layer.dataset.sky = outgoing.dataset.sky;
-          layer.hidden = false;
-        }
-        animation = reveal(panel, forward, viewport);
-        animation.onfinish = () => { layer.hidden = true; };
+    let observer: IntersectionObserver | null = null;
+
+    const animations = new Set<Animation>();
+    const completed = new WeakSet<HTMLElement>();
+
+    const targets = new Map<
+      HTMLElement,
+      {
+        preset: MotionPreset;
+        duration: number;
+        delay: number;
       }
+    >();
+
+    function cleanup() {
+      observer?.disconnect();
+      observer = null;
+
+      animations.forEach((animation) => {
+        animation.cancel();
+      });
+
+      animations.clear();
+
+      targets.forEach((_, element) => {
+        element.removeAttribute("data-motion-pending");
+      });
+
+      targets.clear();
     }
-    function onScroll() {
-      if (!frame) frame = requestAnimationFrame(() => update(true));
+
+    function setup() {
+      cleanup();
+
+      if (
+        preference.matches ||
+        !("IntersectionObserver" in window) ||
+        !("animate" in Element.prototype)
+      ) {
+        return;
+      }
+
+      const isMobile = window.matchMedia(
+        "(max-width: 700px)",
+      ).matches;
+
+      RULES.forEach((rule) => {
+        const elements = document.querySelectorAll<HTMLElement>(
+          rule.selector,
+        );
+
+        elements.forEach((element, index) => {
+          if (completed.has(element)) return;
+
+          targets.set(element, {
+            preset: rule.preset,
+            duration: Math.round(
+              (rule.duration ?? 750) * (isMobile ? 0.8 : 1),
+            ),
+            delay:
+              (rule.delay ?? 0) +
+              Math.min(index * (rule.stagger ?? 0), 180),
+          });
+        });
+      });
+
+      function reveal(element: HTMLElement) {
+        const config = targets.get(element);
+
+        if (!config || completed.has(element)) return;
+
+        completed.add(element);
+        observer?.unobserve(element);
+
+        element.removeAttribute("data-motion-pending");
+
+        let frames = PRESETS[config.preset];
+
+        // Keep horizontal movement and clipping subtle on mobile.
+        if (
+          isMobile &&
+          ["left", "right", "unfold", "aperture"].includes(
+            config.preset,
+          )
+        ) {
+          frames = PRESETS.rise;
+        }
+
+        const animation = element.animate(frames, {
+          duration: config.duration,
+          delay: config.delay,
+          easing: EASE,
+          fill: "backwards",
+        });
+
+        animations.add(animation);
+
+        animation.onfinish = () => {
+          animations.delete(animation);
+          animation.cancel();
+        };
+
+        animation.oncancel = () => {
+          animations.delete(animation);
+        };
+      }
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+
+            reveal(entry.target as HTMLElement);
+          });
+        },
+        {
+          threshold: 0,
+          rootMargin: "-80px 0px -8% 0px",
+        },
+      );
+
+      targets.forEach((_, element) => {
+        const rect = element.getBoundingClientRect();
+
+        // Do not hide content already passed during restored
+        // scroll positions or direct anchor navigation.
+        if (rect.bottom <= 0) {
+          completed.add(element);
+          return;
+        }
+
+        const isHero = Boolean(element.closest("#top"));
+
+        if (isHero && window.scrollY < 100) {
+          reveal(element);
+          return;
+        }
+
+        // Avoid flashing content already visible during hydration.
+        if (
+          rect.top < window.innerHeight &&
+          rect.bottom > 0
+        ) {
+          completed.add(element);
+          return;
+        }
+
+        element.setAttribute("data-motion-pending", "true");
+
+        observer?.observe(element);
+      });
+
+      // Keyboard users must never encounter hidden controls.
+      function handleFocus(event: FocusEvent) {
+        const target = event.target;
+
+        if (!(target instanceof HTMLElement)) return;
+
+        targets.forEach((_, element) => {
+          if (element === target || element.contains(target)) {
+            completed.add(element);
+            observer?.unobserve(element);
+            element.removeAttribute("data-motion-pending");
+
+            element.getAnimations().forEach((animation) => {
+              if (animations.has(animation)) {
+                animation.cancel();
+              }
+            });
+          }
+        });
+      }
+
+      document.addEventListener("focusin", handleFocus);
+
+      return () => {
+        document.removeEventListener("focusin", handleFocus);
+      };
     }
-    function reset() {
-      cancelAnimationFrame(frame);
-      animation?.cancel();
-      layer.hidden = true;
-      update(false);
+
+    let removeFocusListener = setup();
+
+    function handlePreferenceChange() {
+      removeFocusListener?.();
+      removeFocusListener = setup();
     }
-    reset();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    motion.addEventListener("change", reset);
+
+    preference.addEventListener(
+      "change",
+      handlePreferenceChange,
+    );
+
     return () => {
-      cancelAnimationFrame(frame);
-      animation?.cancel();
-      window.removeEventListener("scroll", onScroll);
-      motion.removeEventListener("change", reset);
+      removeFocusListener?.();
+      cleanup();
+
+      preference.removeEventListener(
+        "change",
+        handlePreferenceChange,
+      );
     };
   }, []);
-  return <div ref={backdrop} className="sky previous-sky" hidden aria-hidden="true" />;
+
+  return null;
 }
