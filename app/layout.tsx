@@ -1,4 +1,3 @@
-import AuroraBackground from "@/components/AuroraBackground";
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
@@ -46,7 +45,6 @@ export default function RootLayout({
       <body>
         <ThemeProviderClient>
           <Entrance>
-            <AuroraBackground />
             <a
               href="#top"
               className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-brass focus:text-ink-deep focus:px-4 focus:py-2 focus:rounded"

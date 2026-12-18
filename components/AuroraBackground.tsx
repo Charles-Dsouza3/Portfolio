@@ -14,8 +14,9 @@ export default function AuroraBackground() {
       "(prefers-reduced-motion: reduce)"
     );
 
+    let visible = false;
     const updatePlayback = () => {
-      if (document.hidden || reducedMotion.matches) {
+      if (!visible || document.hidden || reducedMotion.matches) {
         video.pause();
       } else {
         video.play().catch(() => {
@@ -24,7 +25,12 @@ export default function AuroraBackground() {
       }
     };
 
-    updatePlayback();
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      video.style.visibility = visible ? "visible" : "hidden";
+      updatePlayback();
+    }, { rootMargin: "-82px 0px 0px" }); // Exclude the sticky navigation bar.
+    observer.observe(video.parentElement!);
 
     document.addEventListener(
       "visibilitychange",
@@ -37,6 +43,7 @@ export default function AuroraBackground() {
     );
 
     return () => {
+      observer.disconnect();
       document.removeEventListener(
         "visibilitychange",
         updatePlayback

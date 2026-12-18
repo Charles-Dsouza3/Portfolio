@@ -1,3 +1,5 @@
+import AuroraBackground from "@/components/AuroraBackground";
+import Nebula from "@/components/Nebula";
 import SectionMotion from "@/components/SectionMotion";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
@@ -14,35 +16,46 @@ export default function Home() {
       <Nav />
       <SectionMotion />
       <main>
-        <div className="chapter"><Hero /></div>
         <div className="chapter">
-          <div className="world dawn">
+          <div className="hero-chapter">
+            <AuroraBackground />
+            <Hero />
+          </div>
+        </div>
+        <div className="chapter">
+          <div className="world" data-sky="azure">
+            <Nebula scene="azure" />
             <About />
           </div>
         </div>
         <div className="chapter">
-          <div className="world rings">
+          <div className="world" data-sky="ember">
+            <Nebula scene="ember" />
             <Experience />
           </div>
         </div>
         <div className="chapter">
-          <div className="world nebula">
+          <div className="world" data-sky="nebula">
+            <Nebula scene="nebula" />
             <Projects />
           </div>
         </div>
         <div className="chapter">
-          <div className="world gravity">
+          <div className="world" data-sky="jade">
+            <Nebula scene="jade" />
             <Skills />
           </div>
         </div>
         <div className="chapter">
-          <div className="world moons">
+          <div className="world" data-sky="iris">
+            <Nebula scene="iris" />
             <Education />
           </div>
         </div>
       </main>
       <div className="chapter">
-        <div className="world eclipse">
+        <div className="world" data-sky="rose">
+          <Nebula scene="rose" />
           <Footer />
         </div>
       </div>

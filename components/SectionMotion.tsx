@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import "./sections.css";
 
 // Keep the snap target stationary. Only animate the content inside it.
@@ -36,7 +36,9 @@ function reveal(panel: HTMLElement, forward: boolean, viewport: number) {
 }
 
 export default function SectionMotion() {
+  const backdrop = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const layer = backdrop.current!;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const sections = Array.from(document.querySelectorAll<HTMLElement>(".chapter"));
     const header = document.querySelector("header");
@@ -67,11 +69,19 @@ export default function SectionMotion() {
       });
       if (next < 0 || next === current) return;
       const forward = next > current;
+      const outgoing = sections[current]?.querySelector<HTMLElement>("[data-sky]");
       current = next;
+      layer.hidden = true;
       animation?.cancel();
       const panel = sections[next]?.firstElementChild;
       if (animate && !motion.matches && panel instanceof HTMLElement) {
+        // Fill the cutout with only the last scene, never a global video.
+        if (outgoing) {
+          layer.dataset.sky = outgoing.dataset.sky;
+          layer.hidden = false;
+        }
         animation = reveal(panel, forward, viewport);
+        animation.onfinish = () => { layer.hidden = true; };
       }
     }
     function onScroll() {
@@ -80,6 +90,7 @@ export default function SectionMotion() {
     function reset() {
       cancelAnimationFrame(frame);
       animation?.cancel();
+      layer.hidden = true;
       update(false);
     }
     reset();
@@ -92,5 +103,5 @@ export default function SectionMotion() {
       motion.removeEventListener("change", reset);
     };
   }, []);
-  return null;
+  return <div ref={backdrop} className="sky previous-sky" hidden aria-hidden="true" />;
 }
