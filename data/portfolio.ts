@@ -66,7 +66,7 @@ export const projects: Project[] = [
     name: "VoiceLedger — Multilingual order processing",
     linkLabel: "Live Demo",
     linkHref: "https://voiceledger-studio.onrender.com",
-    image: "/images/voiceledger.svg",
+    image: "/images/voiceledger.png",
     description: "VoiceLedger turns spoken orders in English, Hindi and Hinglish into drafts that shop owners can check before updating stock.",
     highlights: [
       { label: "01 — The problem", value: "A customer asks for ten packets of sugar in a voice note, but the attached order sheet lists nine. A shop owner has to catch that difference while matching informal product names to catalogue entries, checking quantities and preparing an invoice. I built VoiceLedger to make those discrepancies visible before anyone changes stock, especially when customers switch between Hindi and English in the same message." },
@@ -96,7 +96,7 @@ export const projects: Project[] = [
     name: "RouteForge — AI assistant with read-only data analysis",
     linkLabel: "Live Demo",
     linkHref: "https://routeforge-pied.vercel.app",
-    image: "/images/routeforge.svg",
+    image: "/images/routeforge.png",
     description: "RouteForge lets users ask questions about code, notes and business data, then inspect the sources or SQL behind an answer.",
     highlights: [
       { label: "01 — The problem", value: "A simple question like “Which products sold the most last month?” can require a model to choose a data source, write SQL and explain the result. A plausible answer can hide a faulty query. Giving the same assistant access to email and repositories introduces another risk. A request to summarize a discussion might lead to an unintended message or code change if the model can write directly." },
