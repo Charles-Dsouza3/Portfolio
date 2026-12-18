@@ -42,9 +42,10 @@ export function drawOrbit(canvas: HTMLCanvasElement) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const stars = Array.from({length: 2600}, () => ({
     x: Math.random()*1.2-.1, y: Math.random()*1.2-.1,
-    depth: Math.random()**3, phase: Math.random()*6.28,
+    depth: Math.random()**3, phase: Math.random()*6.28, spark: 0,
   }));
-  let w=0, h=0, x=0, y=0, tx=0, ty=0, frame=0, last=0;
+  let w=0, h=0, frame=0, last=0;
+  let px=-Infinity, py=-Infinity, flare=0, release=0;
   function glow(cx:number, cy:number, rx:number, ry:number, color:string) {
     ctx!.save();
     ctx!.translate(cx,cy);
@@ -61,9 +62,12 @@ export function drawOrbit(canvas: HTMLCanvasElement) {
     if (ms && ms-last<30) return;
     last=ms;
     const t=motion.matches?0:ms/1000;
-    x+=(tx-x)*.09;
-    y+=(ty-y)*.09;
     const unit=Math.min(w,h);
+    const sunX=w*.51, sunY=h*.137;
+    const distance=Math.hypot(px-sunX,py-sunY);
+    const heat=Math.min(1,Math.max(0,2-distance/Math.max(24,unit*.04)));
+    flare+=(heat-flare)*(heat>flare?.32:.14);
+    const radius=Math.min(62,Math.max(38,unit*.075));
     ctx!.fillStyle="#05060b";
     ctx!.fillRect(0,0,w,h);
     glow(w*.56,h*.44,w*.68,h*.88,"#172033");
@@ -73,16 +77,28 @@ export function drawOrbit(canvas: HTMLCanvasElement) {
       const d=star.depth;
       const size=.5+d*1.15;
       ctx!.globalAlpha=(.17+.54*d)*(.8+.2*Math.sin(t+star.phase));
-      ctx!.fillRect((star.x*w+x*d*18+t*(.4+d))%(w*1.1),star.y*h+y*d*13,size,size);
+      const sx=(star.x*w+t*(.4+d))%(w*1.1), sy=star.y*h;
+      ctx!.fillRect(sx,sy,size,size);
+      const power=Math.max(0,1-((sx-px)**2+(sy-py)**2)/(radius*radius));
+      star.spark=Math.max(power**2,star.spark*.86);
+      if(star.spark>.04){
+        const pulse=.78+.22*Math.sin(8*t+star.phase);
+        const ray=(6+10*d)*pulse*Math.sqrt(star.spark);
+        ctx!.globalAlpha=star.spark;
+        glow(sx,sy,ray,ray,"#71c8ff99");
+        glow(sx,sy,ray*1.3,1.1,"white");
+        glow(sx,sy,1.1,ray*1.3,"white");
+        glow(sx,sy,2.4,2.4,"white");
+      }
     }
     ctx!.globalAlpha=1;
     ctx!.save();
-    ctx!.translate(w*.5+x*unit*.035,h*.247+y*unit*.05);
-    ctx!.rotate(.245+.045*y+.018*Math.sin(t*.25));
+    ctx!.translate(w*.5,h*.247);
+    ctx!.rotate(.245+.018*Math.sin(t*.25));
     const length=w*1.32;
     const height=unit*.069;
     // Increase apparent band thickness and bend the rim toward the viewer.
-    const offset=(t*7+128+x*80)%2048;
+    const offset=(t*7+128)%2048;
     for(let i=0;i<1024;i++){
       const u=i/1024;
       const thick=height*(.48+u);
@@ -96,19 +112,25 @@ export function drawOrbit(canvas: HTMLCanvasElement) {
       ctx!.fillRect(left,top+thick,width,2);
     }
     ctx!.restore();
-    const sunX=w*(.51+.045*Math.sin(t*.18)+x*.07);
-    const sunY=h*.137+unit*(y*.06+.012*Math.cos(t*.31));
     ctx!.globalCompositeOperation="lighter";
     glow(sunX,sunY,unit*.21,unit*.19,"#3f65996b");
     glow(sunX,sunY,unit*.083,unit*.083,"#a7dfff91");
     ctx!.save();
     ctx!.translate(sunX,sunY);
-    ctx!.rotate(t*.034+x*.12);
+    ctx!.rotate(t*.034);
     for(let i=0;i<4;i++){
       glow(0,0,unit*(i===0?.18:.092),unit*.004,"#c5edff8c");
       ctx!.rotate(Math.PI/4);
     }
     ctx!.restore();
+    if(flare>.01){
+      ctx!.globalAlpha=flare*(.9+.1*Math.sin(t*10));
+      glow(sunX,sunY,unit*.15,unit*.15,"#86c5ffad");
+      glow(sunX,sunY,unit*.052,unit*.052,"#fff8e2");
+      glow(sunX,sunY,unit*.32,unit*.005,"#d2efff");
+      glow(sunX,sunY,unit*.004,unit*.13,"#ecfbff");
+      ctx!.globalAlpha=1;
+    }
     glow(sunX,sunY,unit*.027,unit*.027,"#fff5ce");
     glow(sunX,sunY,unit*.014,unit*.014,"white");
     for(const f of [.24,.36,1.76,1.99]){
@@ -135,18 +157,36 @@ export function drawOrbit(canvas: HTMLCanvasElement) {
     ctx!.setTransform(ratio,0,0,ratio,0,0);
     render(0);
   }
+  function clear(){
+    px=py=-Infinity;
+  }
   function move(e:PointerEvent){
-    tx=e.clientX/w*2-1;
-    ty=e.clientY/h*2-1;
+    clearTimeout(release);
+    px=e.clientX;
+    py=e.clientY;
+  }
+  function lift(e:PointerEvent){
+    if(e.pointerType!=="mouse") release=window.setTimeout(clear,220);
   }
   resize();
   window.addEventListener("resize",resize);
   window.addEventListener("pointermove",move);
+  window.addEventListener("pointerdown",move);
+  window.addEventListener("pointerup",lift);
+  window.addEventListener("pointercancel",clear);
+  window.addEventListener("blur",clear);
+  document.addEventListener("mouseleave",clear);
   motion.addEventListener("change",resize);
   return ()=>{
     cancelAnimationFrame(frame);
     window.removeEventListener("resize",resize);
     window.removeEventListener("pointermove",move);
+    window.removeEventListener("pointerdown",move);
+    window.removeEventListener("pointerup",lift);
+    window.removeEventListener("pointercancel",clear);
+    window.removeEventListener("blur",clear);
+    document.removeEventListener("mouseleave",clear);
+    clearTimeout(release);
     motion.removeEventListener("change",resize);
   };
 }
