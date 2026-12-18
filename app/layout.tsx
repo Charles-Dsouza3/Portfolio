@@ -5,6 +5,7 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { profile } from "@/data/portfolio";
 import ThemeProviderClient from "@/components/ThemeProviderClient";
+import Entrance from "@/components/Entrance";
 const siteUrl = "https://charles-dsouza-portfolio.vercel.app";
 
 export const metadata: Metadata = {
@@ -43,16 +44,18 @@ export default function RootLayout({
       className={GeistSans.variable + " " + GeistMono.variable}
     >
       <body>
-        <a
-          href="#top"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-brass focus:text-ink-deep focus:px-4 focus:py-2 focus:rounded"
-        >
-          Skip to content
-        </a>
-
         <ThemeProviderClient>
-          <AuroraBackground />
-          {children}
+          <Entrance>
+            <AuroraBackground />
+            <a
+              href="#top"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-brass focus:text-ink-deep focus:px-4 focus:py-2 focus:rounded"
+            >
+              Skip to content
+            </a>
+
+            {children}
+          </Entrance>
         </ThemeProviderClient>
       </body>
     </html>
