@@ -1,4 +1,6 @@
 "use client";
+import { flushSync } from "react-dom";
+import { revealTheme } from "./themeReveal";
 import { useTheme } from "next-themes";
 import { THEMES } from "./ThemeProviderClient";
 export default function ThemeToggle() {
@@ -11,7 +13,11 @@ export default function ThemeToggle() {
           className={t}
           title={t[0]?.toUpperCase() + t.slice(1)}
           aria-label={t + " theme"}
-          onClick={() => setTheme(t)}
+          onClick={(event) => {
+            void revealTheme(event.currentTarget, () => {
+              flushSync(() => setTheme(t));
+            });
+          }}
         >
           <i />
         </button>
