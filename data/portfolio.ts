@@ -93,17 +93,17 @@ export const projects: Project[] = [
   },
   {
     id: "P-03",
-    name: "RouteForge — AI assistant with read-only data analysis",
+    name: "RouteForge — AI workspace for code and data analysis",
     linkLabel: "Live Demo",
     linkHref: "https://routeforge-pied.vercel.app",
     image: "/images/routeforge.png",
-    description: "RouteForge lets users ask questions about code, notes and business data, then inspect the sources or SQL behind an answer.",
+    description: "Ask a question, inspect the SQL or source files behind the answer, and review changes before they go live.",
     highlights: [
-      { label: "01 — The problem", value: "A simple question like “Which products sold the most last month?” can require a model to choose a data source, write SQL and explain the result. A plausible answer can hide a faulty query. Giving the same assistant access to email and repositories introduces another risk. A request to summarize a discussion might lead to an unintended message or code change if the model can write directly." },
-      { label: "02 — The solution", value: "I built a React workspace and a Python CLI that route requests between small and large models. The CLI uses MCP tools for retrieval and SQLGlot to validate a single SELECT statement. SQLite independently enforces read-only access and limits execution time. In the web app, users can inspect generated queries and charts. Sending an email or committing a file requires explicit confirmation in the browser." },
-      { label: "03 — Results", value: "I replayed 34 scripted cases against each of three strategies, using the small model path, the large model path and automatic routing. All 102 checks passed. Each run covered 24 reference SQL queries, six requests that should be refused and four tool tasks. The replay verifies query execution, refusal handling and tool integration. Measuring model accuracy or latency requires a separate run with live inference." },
+      { label: "01 — The problem", value: "When a sales report looks wrong, developers often switch between spreadsheets, database consoles and application code to trace the discrepancy. An AI assistant can give a convincing total even if it counted cancelled orders. I wanted users to see exactly which records contributed to an answer." },
+      { label: "02 — The solution", value: "I built RouteForge with React and a Python Starlette API that routes requests through Groq and OpenRouter. Data Analyst runs read-only SQL in the browser so users can inspect the filters and chart the results. Developers can trace reporting logic with MCP tools and review a proposed GitHub commit before approving it." },
+      { label: "03 — Results", value: "Data Analyst supports datasets of up to 10,000 rows and 80 columns. RouteForge passed 85 automated tests and all 102 scripted offline checks. I ran the same 34 cases across three routing strategies, covering 24 SQL queries, six requests the assistant should refuse and four tool tasks." },
     ],
-    tags: ["React", "JavaScript", "Vite", "Python", "Starlette", "Uvicorn", "PostgreSQL", "SQLite", "SQLGlot", "MCP", "Pydantic", "Typer", "OpenRouter", "Groq", "pytest", "Vercel", "Render"],
+    tags: ["React", "JavaScript", "Vite", "Python", "Starlette", "MCP", "SQLGlot", "SQLite", "PostgreSQL", "MySQL", "OpenRouter", "Groq", "OAuth 2.0", "pytest", "Vercel", "Render"],
   },
   {
     id: "P-04",
