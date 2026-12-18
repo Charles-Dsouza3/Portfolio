@@ -1,5 +1,4 @@
 import { education, community } from "@/data/portfolio";
-import Reveal from "./Reveal";
 export default function Education() {
   return (
     <section id="education" className="wrap block-section split">
@@ -8,7 +7,7 @@ export default function Education() {
         <br />
         community<span>.</span>
       </h2>
-      <Reveal>
+      <div>
         <div className="entry">
           <small>{education.dateLabel}</small>
           <h3>{education.school}</h3>
@@ -22,7 +21,7 @@ export default function Education() {
           <h3>{community.org}</h3>
           <p>{community.description}</p>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

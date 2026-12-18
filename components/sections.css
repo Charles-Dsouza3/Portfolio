@@ -1,0 +1,51 @@
+@media screen and (prefers-reduced-motion: no-preference) {
+  html {
+    --nav-height: 81px;
+    scroll-padding-top: var(--nav-height);
+  }
+
+  html:not(:has(.cd-entrance)) {
+    scroll-snap-type: y mandatory;
+  }
+
+  .chapter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: calc(100dvh - var(--nav-height));
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .chapter > .block-section {
+    border-bottom: none;
+    padding-block: clamp(48px, 7svh, 100px);
+  }
+
+  @media (max-width: 900px) {
+    html { --nav-height: 69px; }
+  }
+
+  @media (min-width: 701px) {
+    .chapter > .hero { min-height: max(590px, calc(100dvh - var(--nav-height))); }
+  }
+
+  @media (max-width: 700px) {
+    .chapter > .hero {
+      padding-top: clamp(18px, 3svh, 40px);
+    }
+    .chapter .hero h1 {
+      font-size: clamp(56px, min(21vw, 9.4svh), 116px);
+      margin-block: 2svh;
+    }
+    .chapter .hero .art {
+      width: min(99vw, max(258px, 42svh), 490px);
+    }
+    .chapter .hero .baseline { padding-block: 2svh; }
+  }
+}
+
+@media (pointer: coarse) {
+  .chapter .art canvas[tabindex] {
+    touch-action: pan-y pinch-zoom;
+  }
+}

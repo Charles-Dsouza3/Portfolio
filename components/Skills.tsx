@@ -1,12 +1,11 @@
 import { skills } from "@/data/portfolio";
-import Reveal from "./Reveal";
 export default function Skills() {
   return (
     <section id="skills" className="wrap block-section split">
       <h2>
         Skills<span>.</span>
       </h2>
-      <Reveal>
+      <div>
         {skills.map((group) => (
           <div className="skill" key={group.category}>
             <strong>{group.category}</strong>
@@ -17,7 +16,7 @@ export default function Skills() {
             </div>
           </div>
         ))}
-      </Reveal>
+      </div>
     </section>
   );
 }

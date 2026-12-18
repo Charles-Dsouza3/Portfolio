@@ -1,3 +1,4 @@
+import SectionMotion from "@/components/SectionMotion";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
@@ -11,15 +12,16 @@ export default function Home() {
   return (
     <>
       <Nav />
+      <SectionMotion />
       <main>
-        <Hero />
-        <About />
-        <Experience />
-        <Projects />
-        <Skills />
-        <Education />
+        <div className="chapter"><Hero /></div>
+        <div className="chapter"><About /></div>
+        <div className="chapter"><Experience /></div>
+        <div className="chapter"><Projects /></div>
+        <div className="chapter"><Skills /></div>
+        <div className="chapter"><Education /></div>
       </main>
-      <Footer />
+      <div className="chapter"><Footer /></div>
     </>
   );
 }
