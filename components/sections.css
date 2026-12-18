@@ -16,7 +16,7 @@
     scroll-snap-stop: always;
   }
 
-  .chapter > .block-section {
+  .world > .block-section {
     border-bottom: none;
     padding-block: clamp(48px, 7svh, 100px);
   }
@@ -47,5 +47,83 @@
 @media (pointer: coarse) {
   .chapter .art canvas[tabindex] {
     touch-action: pan-y pinch-zoom;
+  }
+}
+
+/* The art shares the content's reveal, but stays still on long chapters. */
+.world {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+  background: var(--bg);
+  --strength: .48;
+  --fade: var(--bg);
+  --shade: linear-gradient(90deg, transparent 20%, var(--fade) 72%);
+}
+.world::before, .world > .wrap {
+  grid-area: 1 / 1;
+}
+.world::before {
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  position: sticky;
+  align-self: start;
+  top: var(--nav-height, 81px);
+  height: calc(100dvh - var(--nav-height, 81px));
+  background: var(--shade), var(--sky) var(--position, left center) / cover no-repeat;
+  opacity: var(--strength);
+}
+.dawn { --sky: url("/space/dawn.webp"); }
+.rings { --sky: url("/space/rings.webp"); }
+.gravity { --sky: url("/space/gravity.webp"); --strength: .38; }
+.moons { --sky: url("/space/moons.webp"); }
+.nebula {
+  --sky: url("/space/nebula.webp");
+  --strength: .34;
+  --shade: linear-gradient(90deg, transparent, var(--fade) 44%, var(--fade) 56%, transparent);
+}
+.eclipse {
+  --sky: url("/space/eclipse.webp");
+  --position: right center;
+  --shade: linear-gradient(90deg, var(--fade) 20%, transparent 90%);
+}
+[data-theme="paper"] .world { --fade: #07080d; }
+[data-theme="paper"] .world::before {
+  filter: invert(1) hue-rotate(180deg) saturate(.7);
+  opacity: calc(var(--strength) * .65);
+}
+[data-theme="terminal"] .world::before { filter: saturate(.8); }
+
+@media (min-width: 901px) {
+  .world.moons::before {
+    background-position: center, left 8svh;
+    mask-image: linear-gradient(transparent 8svh, black 24svh);
+  }
+  .world .split > h2 {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--nav-height, 81px) + 8svh);
+  }
+}
+@media (max-width: 900px) {
+  .world::before {
+    top: var(--nav-height, 69px);
+    height: calc(100dvh - var(--nav-height, 69px));
+    --shade: linear-gradient(180deg, transparent, var(--fade) 83%);
+    background-size: cover, auto min(72vw, 48svh);
+    background-position: center, var(--mobile-position, left top);
+    background-repeat: no-repeat;
+    mask-image: linear-gradient(black, black min(32vw, 20svh), transparent min(72vw, 48svh));
+    opacity: calc(var(--strength) * .65);
+  }
+  .world:not(.eclipse, .nebula)::before {
+    transform: scaleX(-1);
+    mask-image: radial-gradient(ellipse 90% min(85vw, 50svh) at left top, black 32%, transparent);
+  }
+  .world.eclipse { --mobile-position: right top; }
+  .world.nebula { --mobile-position: center top; }
+  .world :is(h2, h3, p, small, .email) {
+    text-shadow: 0 1px 8px var(--bg);
   }
 }
