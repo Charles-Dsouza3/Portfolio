@@ -8,10 +8,18 @@ export default function Hero() {
         <div className="label">
           <i /> Navi Mumbai, India
         </div>
-        <h1>
-          Charles
-          <br />
-          Dsouza<span>.</span>
+        <h1 className="hero-name">
+          <span className="hero-name-mask">
+            <span className="hero-name-first">
+              Charles
+            </span>
+          </span>
+
+          <span className="hero-name-mask">
+            <span className="hero-name-last">
+              Dsouza<span className="hero-name-dot">.</span>
+            </span>
+          </span>
         </h1>
         <p>Applied AI &amp; Full-Stack Engineer</p>
         <div className="actions">
