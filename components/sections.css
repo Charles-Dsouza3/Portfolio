@@ -147,17 +147,6 @@ html {
 /* Hide only elements waiting for their entrance.
    No JavaScript means no hidden content. */
 
-[data-motion-pending="true"] {
-  opacity: 0;
-}
-
-/* Preserve keyboard accessibility. */
-
-[data-motion-pending="true"]:focus,
-[data-motion-pending="true"]:focus-within {
-  opacity: 1;
-}
-
 /* ==========================================
    EXPERIENCE — ENGINEERING TIMELINE
    ========================================== */
@@ -167,23 +156,6 @@ html {
   padding-left: 24px;
   border-left: 1px solid
     color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-#experience .entry::before {
-  content: "";
-  position: absolute;
-  left: -4px;
-  top: 5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 12px
-    color-mix(in srgb, var(--accent) 55%, transparent);
-}
-
-#experience .entry + .entry::before {
-  top: 37px;
 }
 
 /* ==========================================
@@ -293,9 +265,6 @@ html {
    ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  [data-motion-pending="true"] {
-    opacity: 1 !important;
-  }
 
   #skills .tags span:hover {
     transform: none;
@@ -303,5 +272,246 @@ html {
 
   #contact .email::after {
     transition: none;
+  }
+}
+
+/* ==========================================
+   ORBITAL CHOREOGRAPHY
+   ========================================== */
+
+html {
+  scroll-snap-type: none;
+}
+
+/* Environmental layers never participate
+   in foreground scroll animations. */
+
+.chapter,
+.world,
+.hero-chapter {
+  transform: none;
+  clip-path: none;
+  opacity: 1;
+}
+
+/* ==========================================
+   HERO — CINEMATIC TYPOGRAPHY
+   ========================================== */
+
+#top .hero-name {
+  position: relative;
+}
+
+#top .hero-name-mask {
+  display: block;
+  overflow: hidden;
+
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+
+  color: var(--fg);
+}
+
+#top .hero-name-first,
+#top .hero-name-last {
+  display: block;
+  width: fit-content;
+  color: var(--fg);
+}
+
+#top .hero-name-dot {
+  color: var(--accent);
+}
+
+/* ==========================================
+   ABOUT — GRAVITATIONAL CONVERGENCE
+   ========================================== */
+
+#about > h2 {
+  transform-origin: right center;
+}
+
+#about .bio {
+  transform-origin: left center;
+}
+
+/* ==========================================
+   EXPERIENCE — TIMELINE CONSTRUCTION
+   ========================================== */
+
+#experience .experience-timeline {
+  position: relative;
+}
+
+#experience .entry {
+  position: relative;
+
+  padding-left: 28px;
+
+  border-left: 1px solid
+    color-mix(
+      in srgb,
+      var(--accent) 35%,
+      transparent
+    );
+}
+
+#experience .entry-marker {
+  position: absolute;
+
+  top: 5px;
+  left: -5px;
+
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+
+  background: var(--accent);
+
+  box-shadow:
+    0 0 10px
+      color-mix(
+        in srgb,
+        var(--accent) 70%,
+        transparent
+      ),
+    0 0 22px
+      color-mix(
+        in srgb,
+        var(--accent) 25%,
+        transparent
+      );
+}
+
+#experience .entry + .entry .entry-marker {
+  top: 37px;
+}
+
+#experience .entry-heading {
+  transform-origin: left center;
+}
+
+/* ==========================================
+   PROJECTS — CINEMATIC PORTAL
+   ========================================== */
+
+#projects .gallery {
+  transform-origin: center center;
+}
+
+#projects .picker > button {
+  transform-origin: center center;
+}
+
+#projects .controls button {
+  transition:
+    transform 300ms cubic-bezier(.22, 1, .36, 1),
+    background 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #projects .controls button:hover {
+    transform: translateY(-3px) scale(1.06);
+  }
+}
+
+/* ==========================================
+   SKILLS — CONSTELLATION FORMATION
+   ========================================== */
+
+#skills .skill .tags {
+  isolation: isolate;
+}
+
+#skills .skill .tags > span {
+  transform-origin: center center;
+
+  transition:
+    transform 300ms cubic-bezier(.22, 1, .36, 1),
+    border-color 250ms ease,
+    background 250ms ease,
+    box-shadow 250ms ease,
+    color 250ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #skills .skill .tags > span:hover {
+    transform: translateY(-4px) scale(1.05);
+
+    border-color:
+      color-mix(
+        in srgb,
+        var(--accent) 65%,
+        transparent
+      );
+
+    box-shadow:
+      0 4px 18px
+      color-mix(
+        in srgb,
+        var(--accent) 12%,
+        transparent
+      );
+  }
+}
+
+/* ==========================================
+   EDUCATION — BLUEPRINT UNFOLDING
+   ========================================== */
+
+#education .entry {
+  transform-origin: left center;
+}
+
+/* ==========================================
+   CONTACT — MAGNETIC TYPOGRAPHY
+   ========================================== */
+
+#contact > h2 {
+  transform-origin: center center;
+}
+
+#contact .actions > a {
+  display: inline-block;
+  transform-origin: center center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #contact .actions > a:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE MOTION
+   ========================================== */
+
+@media (max-width: 700px) {
+  #experience .entry {
+    padding-left: 18px;
+  }
+
+  #about > h2,
+  #about .bio {
+    transform-origin: center center;
+  }
+
+  #contact > h2 {
+    transform-origin: left center;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  #skills .skill .tags > span:hover,
+  #projects .controls button:hover,
+  #contact .actions > a:hover {
+    transform: none;
   }
 }
