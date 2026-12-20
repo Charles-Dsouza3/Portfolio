@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { watchCanvasPalette } from "./canvasPalette";
 
 export default function StarFallback({ paused }: { paused: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -11,32 +12,39 @@ export default function StarFallback({ paused }: { paused: boolean }) {
     const sky = document.createElement("canvas");
     sky.width = sky.height = 1200;
     const bg = sky.getContext("2d")!;
-    const halo = bg.createRadialGradient(600, 600, 60, 600, 600, 600);
-    halo.addColorStop(0, "#a7d8ff");
-    halo.addColorStop(0.1, "#4362b5");
-    halo.addColorStop(0.38, "#121831");
-    halo.addColorStop(0.8, "#050918ed");
-    halo.addColorStop(1, "#03061500");
-    bg.fillStyle = halo;
-    bg.fillRect(0, 0, 1200, 1200);
-    let seed = 7;
-    function random() {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
+    let beam: CanvasGradient;
+    function paintSky(style: CSSStyleDeclaration) {
+      const accent = style.getPropertyValue("--accent").trim();
+      const corona = style.getPropertyValue("--corona").trim();
+      bg.clearRect(0, 0, 1200, 1200);
+      bg.globalAlpha = 1;
+      const halo = bg.createRadialGradient(600, 600, 60, 600, 600, 600);
+      halo.addColorStop(0, "#a7d8ff");
+      halo.addColorStop(0.1, accent);
+      halo.addColorStop(0.38, corona);
+      halo.addColorStop(1, "transparent");
+      bg.fillStyle = halo;
+      bg.fillRect(0, 0, 1200, 1200);
+      let seed = 7;
+      function random() {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      }
+      for (let i = 0; i < 4300; i++) {
+        const x = random() * 1200,
+          y = random() * 1200;
+        const radius = Math.hypot(x - 600, y - 600);
+        bg.globalAlpha = Math.max(0, 1 - radius / 600) * random();
+        bg.fillStyle = accent;
+        const size = 0.5 + 3 * random() ** 6;
+        bg.fillRect(x, y, size, size);
+      }
+      beam = ctx.createLinearGradient(0, 0, 500, 0);
+      beam.addColorStop(0, "white");
+      beam.addColorStop(0.55, accent);
+      beam.addColorStop(1, "transparent");
+      refresh();
     }
-    for (let i = 0; i < 4300; i++) {
-      const x = random() * 1200,
-        y = random() * 1200;
-      const radius = Math.hypot(x - 600, y - 600);
-      bg.globalAlpha = Math.max(0, 1 - radius / 600) * random();
-      bg.fillStyle = i % 3 ? "#c3daff" : "white";
-      const size = 0.5 + 3 * random() ** 6;
-      bg.fillRect(x, y, size, size);
-    }
-    const beam = ctx.createLinearGradient(0, 0, 500, 0);
-    beam.addColorStop(0, "white");
-    beam.addColorStop(0.55, "#9acaff");
-    beam.addColorStop(1, "#b4ceff00");
     const core = ctx.createRadialGradient(-23, -20, 0, 0, 0, 77);
     core.addColorStop(0, "#fff");
     core.addColorStop(0.6, "#8ecaff");
@@ -102,6 +110,7 @@ export default function StarFallback({ paused }: { paused: boolean }) {
       const rect = el.getBoundingClientRect();
       target = (e.clientY - rect.top) / rect.height - 0.5;
     }
+    const stopPalette = watchCanvasPalette(el, paintSky);
     const observer = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
       refresh();
@@ -111,6 +120,7 @@ export default function StarFallback({ paused }: { paused: boolean }) {
     reduced.addEventListener("change", refresh);
     el.addEventListener("pointermove", move);
     return () => {
+      stopPalette();
       observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", refresh);

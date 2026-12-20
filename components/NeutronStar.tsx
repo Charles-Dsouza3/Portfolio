@@ -1,5 +1,6 @@
 "use client";
 import { connectRotation } from "./rotation";
+import { watchCanvasPalette } from "./canvasPalette";
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import StarFallback from "./StarFallback";
@@ -42,16 +43,22 @@ function buildPulsar() {
     }),
   );
   poles.add(star);
+  const haloColor = { value: new T.Color() };
+  const beamColor = { value: new T.Color() };
   const halo = new T.Mesh(
     new T.PlaneGeometry(8, 8),
     new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
+      uniforms: { haloColor, beamColor },
       vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec2 v;void main(){
+      fragmentShader: `varying vec2 v;
+ uniform vec3 haloColor;
+ uniform vec3 beamColor;
+ void main(){
  float r=length(v-.5)*2.;
  float glow=exp(-max(0.,r-.16)*12.);
- gl_FragColor=vec4(mix(vec3(.025,.045,.12),vec3(.53,.77,1.),glow),1.-smoothstep(.33,1.,r));}`,
+ gl_FragColor=vec4(mix(haloColor,beamColor,glow),1.-smoothstep(.18,1.,r));}`,
     }),
   );
   scene.add(halo);
@@ -107,6 +114,7 @@ function buildPulsar() {
   );
   loops.renderOrder = 2;
   poles.add(loops);
+  const beams: T.ShaderMaterial[] = [];
   for (const sign of [-1, 1]) {
     for (const width of [0.018, 0.045, 0.11, 0.22]) {
       const jet = new T.Mesh(
@@ -115,18 +123,34 @@ function buildPulsar() {
           transparent: true,
           depthWrite: false,
           blending: T.AdditiveBlending,
-          uniforms: { strength: { value: 0.018 / width } },
+          uniforms: { strength: { value: 0.018 / width }, beamColor },
           vertexShader: `varying float y;void main(){y=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-          fragmentShader: `varying float y;uniform float strength;void main(){gl_FragColor=vec4(.55,.78,1.,strength*(1.-smoothstep(.5,1.,y)));}`,
+          fragmentShader: `varying float y;uniform float strength;uniform vec3 beamColor;
+            void main(){gl_FragColor=vec4(beamColor,strength*(1.-smoothstep(.5,1.,y)));}`,
         }),
       );
       jet.rotation.z = sign < 0 ? Math.PI : 0;
       jet.position.y = sign * 2.28;
       jet.renderOrder = 3;
+      beams.push(jet.material);
       poles.add(jet);
     }
   }
-  return { scene, axis, orientation, field };
+  function recolor(style: CSSStyleDeclaration) {
+    const paper = style.colorScheme === "light";
+    const accent = style.getPropertyValue("--accent").trim();
+    // Custom shaders output display RGB directly. On a light sky, additive
+    // blending would wash out the jets and the magnetic field lines.
+    haloColor.value.set(style.getPropertyValue("--corona").trim()).convertLinearToSRGB();
+    beamColor.value.set(accent).convertLinearToSRGB();
+    field.material.color.set(accent);
+    field.material.opacity = paper ? .5 : .75;
+    loops.material.color.set(accent);
+    for (const material of [loops.material, ...beams]) {
+      material.blending = paper ? T.NormalBlending : T.AdditiveBlending;
+    }
+  }
+  return { scene, axis, orientation, field, recolor };
 }
 
 export default function NeutronStar({ paused }: { paused: boolean }) {
@@ -152,7 +176,11 @@ export default function NeutronStar({ paused }: { paused: boolean }) {
       alpha: true,
       antialias: true,
     });
-    const { scene, axis, orientation, field } = buildPulsar();
+    const { scene, axis, orientation, field, recolor } = buildPulsar();
+    const stopPalette = watchCanvasPalette(canvas, style => {
+      recolor(style);
+      canvas.dispatchEvent(new Event("playbackchange"));
+    });
     const camera = new T.PerspectiveCamera(44, 1, 0.1, 40);
     camera.position.z = 10;
     const disconnect = connectRotation(
@@ -168,6 +196,7 @@ export default function NeutronStar({ paused }: { paused: boolean }) {
       },
     );
     return () => {
+      stopPalette();
       disconnect();
       scene.traverse((child) => {
         if (

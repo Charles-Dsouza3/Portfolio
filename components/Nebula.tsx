@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { watchCanvasPalette } from "./canvasPalette";
 
 type Scene = "azure" | "midnight" | "nebula" | "jade" | "iris" | "twilight";
 
@@ -21,7 +22,8 @@ export default function Nebula({ scene }: { scene: Scene }) {
     let width = 0, height = 0, frame = 0, last = 0, timer = 0;
     let x = 0, y = 0, targetX = 0, targetY = 0, energy = 0;
     let visible = false, active = false;
-    const tint = getComputedStyle(canvas).color;
+    let tint = "";
+    const stopPalette = watchCanvasPalette(canvas, style => { tint = style.color; });
 
     function resize() {
       width = canvas.clientWidth;
@@ -157,6 +159,7 @@ export default function Nebula({ scene }: { scene: Scene }) {
     reduced.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
+      stopPalette();
       observer.disconnect();
       sizes.disconnect();
       clearTimeout(timer);

@@ -1,7 +1,23 @@
 "use client";
 import { connectRotation } from "./rotation";
 import { useEffect, useRef } from "react";
-import { useTheme } from "next-themes";
+import { watchCanvasPalette } from "./canvasPalette";
+
+// Interpolate the theme's three hex stops once per switch, outside the render loop.
+function particleColors(style: CSSStyleDeclaration) {
+  const rgb = (stop: string) => {
+    const value = parseInt(style.getPropertyValue("--particle-" + stop).trim().slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  };
+  const deep = rgb("deep"), mid = rgb("mid"), light = rgb("light");
+  return Array.from({ length: 32 }, (_, i) => {
+    const from = i < 16 ? deep : mid;
+    const to = i < 16 ? mid : light;
+    const t = i < 16 ? i / 16 : (i - 16) / 15;
+    const channels = from.map((c, k) => Math.round(c + (to[k]! - c) * t));
+    return `rgba(${channels.join(",")},${.24 + .024 * i})`;
+  });
+}
 
 // A tube around a trefoil. Two neighbouring samples give the tangent,
 // so each ring of particles stays perpendicular to the curve.
@@ -37,7 +53,6 @@ function sculpture(rings: number) {
 }
 export default function Particles({ paused }: { paused: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { theme } = useTheme();
   const angle = useRef(0);
   const view = useRef({ pitch: 0, yaw: 0 });
   const stopped = useRef(paused);
@@ -47,19 +62,12 @@ export default function Particles({ paused }: { paused: boolean }) {
     const ctx = el.getContext("2d")!;
 
     const points = sculpture(el.clientWidth < 540 ? 340 : 560);
-    const colors = Array.from({ length: 32 }, (_, i) => {
-      const hue = theme === "terminal" ? 155 : 220;
-      return (
-        "hsl(" +
-        hue +
-        " 100% " +
-        (theme === "paper" ? 26 + i : 40 + i * 1.9) +
-        "% / " +
-        (0.17 + i * 0.026) +
-        ")"
-      );
+    let colors: string[] = [];
+    const stopPalette = watchCanvasPalette(el, style => {
+      colors = particleColors(style);
+      el.dispatchEvent(new Event("playbackchange"));
     });
-    return connectRotation(
+    const disconnect = connectRotation(
       el,
       stopped,
       (size) => {
@@ -102,7 +110,11 @@ export default function Particles({ paused }: { paused: boolean }) {
       },
       view.current,
     );
-  }, [theme]);
+    return () => {
+      stopPalette();
+      disconnect();
+    };
+  }, []);
   useEffect(() => {
     stopped.current = paused;
     ref.current?.dispatchEvent(new Event("playbackchange"));
