@@ -784,7 +784,6 @@ body {
 
 .hero-chapter {
   position: relative;
-  isolation: isolate;
 }
 
 .aurora-background {

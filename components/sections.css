@@ -44,12 +44,33 @@
   }
 }
 
-/* A sticky sky keeps long sections readable without stretching the artwork. */
+/* One stacking context lets the observatory travel between the sky and the
+   text, even across chapter boundaries. Each sky stays inside its chapter. */
+.portfolio-page { isolation: isolate; }
+.satellite {
+  position: fixed;
+  z-index: 0;
+  inset: -250px auto auto -250px;
+  width: 500px;
+  height: 500px;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .satellite { display: none; }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 900px) {
+  #contact.block-section { padding-top: 176px; }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 700px) {
+  #projects .heading { flex-direction: column; align-items: start; }
+}
+.hero-chapter > .hero, .world > .wrap { position: relative; z-index: 1; }
+.aurora-background { mask-image: linear-gradient(black 78%, transparent); }
 .hero-chapter { display: grid; grid-template-columns: minmax(0, 1fr); }
 .world {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  isolation: isolate;
 }
 .world > .wrap, .world > .sky { grid-area: 1 / 1; }
 .sky {
@@ -60,15 +81,15 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: var(--bg);
+  mask-image: linear-gradient(transparent, black 17% 83%, transparent);
 }
 
 [data-sky="azure"] { --sky: url("/space/azure.webp"); --light: #80beff; }
-[data-sky="ember"] { --sky: url("/space/ember.webp"); --light: #ffac74; }
+[data-sky="midnight"] { --sky: url("/space/midnight.webp"); --light: #96acff; }
 [data-sky="nebula"] { --sky: url("/space/nebula.webp"); --light: #c6a1ff; }
 [data-sky="jade"] { --sky: url("/space/jade.webp"); --light: #6af8dc; }
 [data-sky="iris"] { --sky: url("/space/iris.webp"); --light: #afaaff; }
-[data-sky="rose"] { --sky: url("/space/rose.webp"); --light: #ff8aab; }
+[data-sky="twilight"] { --sky: url("/space/twilight.webp"); --light: #acb9ff; }
 .sky::before {
   content: "";
   position: absolute;
@@ -86,7 +107,7 @@
   );
   opacity: 0.34;
 }
-[data-sky="rose"] .sky::before {
+[data-sky="twilight"] .sky::before {
   background-position: right center;
   mask-image: linear-gradient(
     90deg,
@@ -118,7 +139,7 @@
     top: var(--nav-height, 69px);
     height: calc(100dvh - var(--nav-height, 69px));
   }
-  .sky::before {
+  .world .sky::before {
     opacity: .28;
     mask-image: linear-gradient(180deg, black, #0006 48%, #0009);
   }

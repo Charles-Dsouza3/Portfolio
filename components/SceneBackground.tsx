@@ -27,6 +27,7 @@ export default function SceneBackground() {
         ))}
         <button
           className="pause"
+          aria-pressed={paused}
           aria-label={paused ? "Play animation" : "Pause animation"}
           onClick={() => setPaused(!paused)}
         >

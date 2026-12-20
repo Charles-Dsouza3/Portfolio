@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-type Scene = "azure" | "ember" | "nebula" | "jade" | "iris" | "rose";
+type Scene = "azure" | "midnight" | "nebula" | "jade" | "iris" | "twilight";
 
 export default function Nebula({ scene }: { scene: Scene }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -73,7 +73,7 @@ export default function Nebula({ scene }: { scene: Scene }) {
               sx -= dy * strength;
               sy += dx * strength;
               break;
-            case "ember": // Lift a spray of warm streaks.
+            case "midnight": // Lift a spray of blue streaks.
               sy -= 45 * strength;
               sx += 12 * wave * strength;
               c.fillRect(sx, sy, 1, 12 * strength);
@@ -98,7 +98,7 @@ export default function Nebula({ scene }: { scene: Scene }) {
               sy += dy * ripple;
               break;
             }
-            case "rose": // Draw stardust toward the contact point.
+            case "twilight": // Draw stardust toward the contact point.
               sx -= dx * influence * 1.35;
               sy -= dy * influence * 1.35;
               break;
