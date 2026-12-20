@@ -13,6 +13,7 @@ export default function Experience() {
       <div className="experience-timeline">
         {experience.map((job) => (
           <div className="entry" key={job.org}>
+            <span className="entry-rail" aria-hidden="true" />
             <span
               className="entry-marker"
               aria-hidden="true"

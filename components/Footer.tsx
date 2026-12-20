@@ -3,7 +3,8 @@ export default function Footer() {
   return (
     <footer className="wrap block-section" id="contact">
       <h2>
-        Let’s talk<span>.</span>
+        <span className="motion-word">Let’s</span>{" "}
+        <span className="motion-word">talk<span>.</span></span>
       </h2>
       <a className="email" href={"mailto:" + profile.email}>
         {profile.email} ↗

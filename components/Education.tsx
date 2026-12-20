@@ -3,9 +3,9 @@ export default function Education() {
   return (
     <section id="education" className="wrap block-section split">
       <h2>
-        Education &amp;
+        <span className="motion-word">Education &amp;</span>
         <br />
-        community<span>.</span>
+        <span className="motion-word">community<span>.</span></span>
       </h2>
       <div>
         <div className="entry">
