@@ -3,124 +3,117 @@
 import { useEffect } from "react";
 import "./sections.css";
 
-const settle = "cubic-bezier(.19,.81,.24,1)";
-const open = "cubic-bezier(.35,.03,.14,1)";
-const spring = "cubic-bezier(.24,.92,.32,1.12)";
+const settle = "cubic-bezier(.22,.76,.22,1)";
+const open = "cubic-bezier(.32,.08,.19,1)";
+const spring = "cubic-bezier(.23,.85,.32,1.06)";
 
 // Triggers always belong to content, never to a sky, chapter or video.
 // Let every sequence finish even when the visitor stops mid-scroll.
 function compose(group: HTMLElement, direction: number, compact: boolean) {
   const tracks: Animation[] = [];
-  const distance = compact ? 26 : 58;
-  const speed = compact ? .82 : 1;
+  const distance = compact ? 18 : 36;
+  const rise = direction * (compact ? 12 : 20);
+  const speed = compact ? .84 : 1;
+  const id = "content-" + group.closest("[id]")?.id;
   const parts = (selector: string) =>
     Array.from(group.querySelectorAll<HTMLElement>(selector));
   function play(el: Element, frames: Keyframe[], ms: number, delay = 0, easing = settle) {
     tracks.push(el.animate(frames, {
-      id: "content-" + group.closest("[id]")?.id,
+      id,
       duration: ms * speed,
       delay: delay * speed,
       fill: "backwards",
       easing,
     }));
   }
-  function arrive(el: Element, transform: string, ms = 630, delay = 0, easing = settle) {
+  function arrive(el: Element, transform: string, ms = 520, delay = 0, easing = settle) {
     play(el, [{ opacity: 0, transform }, { opacity: 1, transform: "none" }], ms, delay, easing);
   }
   function lift(el: Element, delay = 0) {
-    arrive(el, `translateY(${direction * 23}px)`, 570, delay);
-  }
-  function fan(el: HTMLElement, delay = 0) {
-    // Measure the final positions first. Keep the gathering point local
-    // to this skill category, even when the labels wrap on a narrow phone.
-    const chips = Array.from(el.children) as HTMLElement[];
-    const box = el.getBoundingClientRect();
-    const positions = chips.map(chip => chip.getBoundingClientRect());
-    positions.forEach((rect, i) => {
-      const x = (box.left + box.width / 2 - rect.left - rect.width / 2) * .56;
-      const y = (box.top + box.height / 2 - rect.top - rect.height / 2) * .48;
-      const order = Math.hypot(x, y) / Math.max(1, box.width);
-      arrive(chips[i]!, `translate(${x}px,${y + direction * 10}px) scale(.64)`,
-        540, delay + order * 520, spring);
-    });
+    arrive(el, `translateY(${rise}px)`, 480, delay);
   }
 
   if (group.matches("#top .intro")) {
     parts(".hero-name-first, .hero-name-last").forEach((line, index) =>
-      arrive(line, `translateY(${direction * 102}%) rotate(-2deg)`, 790, index * 80));
-    parts(".label, p, .actions").forEach((el, i) => lift(el, i * 70));
+      arrive(line, `translateY(${direction * 100}%) rotate(-1deg)`, 660, index * 65));
+    parts(".label, p, .actions").forEach((el, i) => lift(el, i * 60));
   } else if (group.matches("#about h2")) {
     parts(".motion-word").forEach((word, i) =>
-      arrive(word, `translateX(${(i ? 1 : -1) * distance}px) scale(.84)`, 770));
-  } else if (group.matches(".bio-copy")) {
-    parts(".bio").forEach((paragraph, i) => {
-      play(paragraph, [
-        { opacity: 0, transform: `translateX(${distance}px)`, clipPath: "inset(0 90% 0 0)" },
-        { opacity: 1, transform: "none", clipPath: "inset(-4% -4% -4% -4%)" },
-      ], 810, 75 + i * 115);
-    });
+      arrive(word, `translateX(${(i ? 1 : -1) * distance}px) scale(.92)`, 610, i * 45));
+  } else if (group.matches(".bio")) {
+    const lead = group.matches(":first-child");
+    arrive(group, `translate(${lead ? distance * .6 : 0}px,${rise}px)`, 550, lead ? 30 : 85);
   } else if (group.matches("#experience h2")) {
     play(group, [
       { opacity: .15, clipPath: "inset(0 100% 0 0)" },
       { opacity: 1, clipPath: "inset(-10% -10% -10% -10%)" },
-    ], 720, 0, open);
+    ], 570, 0, open);
   } else if (group.matches("#experience .entry")) {
     const origin = direction > 0 ? "top" : "bottom";
     play(parts(".entry-rail")[0]!, [
       { transform: "scaleY(0)", transformOrigin: origin },
       { transform: "scaleY(1)", transformOrigin: origin },
-    ], 720, 0, open);
-    arrive(parts(".entry-marker")[0]!, "scale(.15)", 430, direction > 0 ? 0 : 230, spring);
-    parts(".entry-heading, .entry-content p").forEach((el, i) =>
-      arrive(el, `translate(${-distance * .45}px,${direction * 12}px)`, 620, 55 + i * 82));
+    ], 620, 0, open);
+    arrive(parts(".entry-marker")[0]!, "scale(.3)", 370, direction > 0 ? 0 : 160, spring);
+    arrive(parts(".entry-heading")[0]!, `translateX(${-distance * .5}px)`, 490, 35);
+  } else if (group.matches("#experience .entry-content p")) {
+    lift(group, group.matches(":first-child") ? 60 : 105);
   } else if (group.matches(".heading")) {
-    arrive(parts("h2")[0]!, "translateY(24%) scale(.87)", 730);
-    parts("button").forEach((button, i) => arrive(button, "scale(.56)", 490, 90 + i * 70, spring));
+    arrive(parts("h2")[0]!, `translateY(${rise}px) scale(.94)`, 570);
+    parts("button").forEach((button, i) => arrive(button, "scale(.78)", 410, 65 + i * 45, spring));
   } else if (group.matches(".gallery")) {
     // Open the central image, then spread the outer cards. Individual
     // translate leaves the carousel's rotation and pointer tilt untouched.
     play(group, [
-      { opacity: .1, clipPath: "inset(30% 40% round 24px)", transform: "scale(.76)" },
-      { opacity: 1, clipPath: "inset(0% 12% round 16px)", transform: "scale(.93)", offset: .53 },
+      { opacity: 0, clipPath: "inset(18% 34% round 24px)", transform: "scale(.88)" },
+      { opacity: 1, clipPath: "inset(0% 12% round 16px)", transform: "scale(.97)", offset: .53 },
       { opacity: 1, clipPath: "inset(-18% -8% round 0px)", transform: "none" },
-    ], 880, 0, open);
+    ], 710, 0, open);
     parts('.slide[data-pos="-1"], .slide[data-pos="1"]').forEach(card => {
       const side = Number(card.dataset.pos);
       play(card, [
         { translate: `${-side * (compact ? 17 : 27)}% 0` },
         { translate: "0% 0" },
-      ], 550, 315);
+      ], 500, 210);
     });
   } else if (group.matches(".picker")) {
-    fan(group);
+    parts("button").forEach((button, i, buttons) => {
+      const offset = i - (buttons.length - 1) / 2;
+      arrive(button, `translate(${-offset * 5}px,${rise}px)`, 440, Math.abs(offset) * 40);
+    });
   } else if (group.matches("#skills h2")) {
-    arrive(group, "scale(.78) translateY(15%)", 700, 0, spring);
+    arrive(group, `translateY(${rise}px) scale(.9)`, 550, 0, spring);
   } else if (group.matches(".skill")) {
-    fan(parts(".tags")[0]!, 65);
     lift(parts("strong")[0]!);
+    // Sweep along the reading order without measuring or overlapping wrapped tags.
+    parts(".tags span").forEach((chip, i, chips) => {
+      const order = direction > 0 ? i : chips.length - i - 1;
+      const delay = 40 + order * Math.min(32, 175 / chips.length);
+      arrive(chip, `translateY(${rise}px) scale(.92)`, 410, delay, spring);
+    });
   } else if (group.matches("#education h2")) {
     parts(".motion-word").forEach((line, i) => {
       const pivot = i ? "top left" : "bottom left";
       play(line, [
-        { transform: `perspective(650px) rotateX(${i ? -76 : 76}deg)`, transformOrigin: pivot, opacity: 0 },
+        { transform: `perspective(650px) rotateX(${i ? -58 : 58}deg)`, transformOrigin: pivot, opacity: 0 },
         { transform: "none", transformOrigin: pivot, opacity: 1 },
-      ], 760, i * 90);
+      ], 600, i * 65);
     });
   } else if (group.matches("#education .entry")) {
     play(group, [
-      { transform: "perspective(850px) rotateY(-26deg)", clipPath: "inset(0 98% 0 0)", opacity: 0 },
-      { transform: "none", clipPath: "inset(-5% -5% -5% -5%)", opacity: 1 },
-    ], 710, 50);
+      { transform: "perspective(900px) rotateY(-12deg)", transformOrigin: "left", opacity: 0 },
+      { transform: "none", transformOrigin: "left", opacity: 1 },
+    ], 570, group.matches(":first-child") ? 35 : 90);
   } else if (group.matches("#contact h2")) {
     parts(".motion-word").forEach((word, i) =>
-      arrive(word, `translateY(${(i ? -1 : 1) * direction * 45}%) scale(.72)`, 790, i * 60));
+      arrive(word, `translateY(${(i ? -1 : 1) * direction * 32}%) scale(.88)`, 640, i * 50));
   } else if (group.matches("#contact .email")) {
     play(group, [
       { clipPath: "inset(0 50%)", opacity: .35 },
       { clipPath: "inset(-25% -5%)", opacity: 1 },
-    ], 720, 110, open);
+    ], 550, 65, open);
   } else if (group.matches("#contact .actions")) {
-    parts("a").forEach((link, i) => lift(link, 75 + i * 60));
+    parts("a").forEach((link, i) => lift(link, 45 + i * 45));
   } else {
     lift(group);
   }
@@ -129,8 +122,8 @@ function compose(group: HTMLElement, direction: number, compact: boolean) {
 
 const groups = [
   "#top .intro",
-  "#about h2", ".bio-copy",
-  "#experience h2", "#experience .entry",
+  "#about h2", "#about .bio",
+  "#experience h2", "#experience .entry", "#experience .entry-content p",
   "#projects .heading", "#projects .gallery", "#projects .picker",
   "#projects > [aria-live]", "#projects .other .detail",
   "#skills h2", "#skills .skill",
@@ -143,6 +136,7 @@ export default function SectionMotion() {
     if (!window.IntersectionObserver || !Element.prototype.animate) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const compact = matchMedia("(max-width: 700px)");
+    const smallNav = matchMedia("(max-width: 900px)");
     const running = new Map<HTMLElement, Animation[]>();
     const nodes = document.querySelectorAll<HTMLElement>(groups);
     let observer: IntersectionObserver | undefined;
@@ -151,6 +145,7 @@ export default function SectionMotion() {
       observer?.disconnect();
       running.forEach(tracks => tracks.forEach(track => track.cancel()));
       running.clear();
+      nodes.forEach(node => node.removeAttribute("data-entering"));
     }
 
     function setup() {
@@ -158,7 +153,8 @@ export default function SectionMotion() {
       if (reduced.matches) return;
       // The side a block left from determines its next entrance. Waiting
       // for a full exit prevents a small scroll reversal replaying the text.
-      const outside = new WeakMap<HTMLElement, number>();
+      const header = document.querySelector("header")?.offsetHeight ?? 0;
+      const threshold = .08;
       observer = new IntersectionObserver((entries, watcher) => {
         for (const entry of entries) {
           const node = entry.target as HTMLElement;
@@ -166,12 +162,18 @@ export default function SectionMotion() {
           // briefly make the hero appear offscreen without a scroll.
           if (node.matches("#top .intro") && node.closest("[inert]")) continue;
           if (!entry.isIntersecting) {
-            outside.set(node, entry.boundingClientRect.bottom <= 0 ? -1 : 1);
+            node.dataset.entering = entry.boundingClientRect.bottom <= header ? "above" : "below";
             continue;
           }
-          const direction = outside.get(node);
-          outside.delete(node);
-          if (!direction || node.matches(":focus-within") || document.hidden) continue;
+          // Wait for a sliver of the content to clear the viewport edge,
+          // including the sticky header when returning to an earlier section.
+          if (!node.dataset.entering) continue;
+          // Expanded project notes can be taller than the viewport at high zoom.
+          const available = entry.rootBounds?.height ?? window.innerHeight;
+          if (entry.intersectionRatio < threshold && entry.boundingClientRect.height * threshold < available) continue;
+          const direction = node.dataset.entering === "above" ? -1 : 1;
+          node.removeAttribute("data-entering");
+          if (node.matches(":focus-within") || document.hidden) continue;
           // A transform on the observed node can cross the viewport edge
           // again. Only observe its resting bounds, never its animated ones.
           watcher.unobserve(node);
@@ -183,25 +185,30 @@ export default function SectionMotion() {
             watcher.observe(node);
           });
         }
-      });
+      }, { rootMargin: `-${header}px 0px 0px`, threshold: [0, threshold] });
       nodes.forEach(node => observer!.observe(node));
     }
 
     function showImmediately(event: Event) {
-      if (event.target instanceof Element) {
-        const node = event.target.closest<HTMLElement>(groups);
-        if (node) running.get(node)?.forEach(track => track.cancel());
-      }
+      if (!(event.target instanceof Element)) return;
+      // A finger landing on prose to scroll should not snap it to the end.
+      if (event.type === "pointerdown" && !event.target.closest("a, button, summary, .gallery")) return;
+      const node = event.target.closest<HTMLElement>(groups);
+      if (!node) return;
+      node.removeAttribute("data-entering");
+      running.get(node)?.forEach(track => track.cancel());
     }
     setup();
     reduced.addEventListener("change", setup);
     compact.addEventListener("change", setup);
+    smallNav.addEventListener("change", setup);
     document.addEventListener("focusin", showImmediately);
     document.addEventListener("pointerdown", showImmediately, true);
     return () => {
       clear();
       reduced.removeEventListener("change", setup);
       compact.removeEventListener("change", setup);
+      smallNav.removeEventListener("change", setup);
       document.removeEventListener("focusin", showImmediately);
       document.removeEventListener("pointerdown", showImmediately, true);
     };

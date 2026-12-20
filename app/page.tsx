@@ -1,7 +1,6 @@
 import AuroraBackground from "@/components/AuroraBackground";
 import Nebula from "@/components/Nebula";
 import SectionMotion from "@/components/SectionMotion";
-import Satellite from "@/components/Satellite";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
@@ -16,7 +15,6 @@ export default function Home() {
     <>
       <Nav />
       <SectionMotion />
-      <Satellite />
       <main>
         <div className="chapter">
           <div className="hero-chapter">

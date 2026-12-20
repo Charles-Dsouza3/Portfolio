@@ -13,7 +13,8 @@ export default function Nebula({ scene }: { scene: Scene }) {
     if (!ctx) return;
     const world = canvas.closest<HTMLElement>(".world")!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const stars = Array.from({ length: 420 }, () => ({
+    const starfield = scene === "jade";
+    const stars = Array.from({ length: starfield ? 640 : 480 }, () => ({
       x: Math.random(), y: Math.random(), phase: Math.random() * 6.28,
       depth: Math.random() ** 2,
     }));
@@ -25,7 +26,8 @@ export default function Nebula({ scene }: { scene: Scene }) {
     function resize() {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      const ratio = Math.min(1.5, devicePixelRatio);
+      const ratio = Math.min(1.5, devicePixelRatio, Math.sqrt(3_000_000 / (width * height)));
+      if (canvas.width === Math.round(width * ratio) && canvas.height === Math.round(height * ratio)) return;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -33,14 +35,18 @@ export default function Nebula({ scene }: { scene: Scene }) {
 
     function draw(time: number) {
       frame = requestAnimationFrame(draw);
-      if (time - last < 32) return;
+      // Keep ambient drift quiet. Track touch and pointer motion at the
+      // screen's refresh rate, with the same response on 60 and 120 Hz.
+      if (!active && energy < .01 && time - last < 40) return;
+      const elapsed = Math.min(50, time - last);
       last = time;
       const t = time / 1000;
-      energy += ((active ? 1 : 0) - energy) * .13;
-      x += (targetX - x) * .22;
-      y += (targetY - y) * .22;
+      const follow = 1 - Math.exp(-elapsed / 85);
+      energy += ((active ? 1 : 0) - energy) * (1 - Math.exp(-elapsed / 190));
+      x += (targetX - x) * follow;
+      y += (targetY - y) * follow;
       const radius = Math.min(220, width * .33);
-      const count = Math.min(stars.length, Math.round(width * height / 2200));
+      const count = Math.min(stars.length, Math.round(width * height / (starfield ? 1550 : 2300)));
       const c = ctx!;
       c.clearRect(0, 0, width, height);
       c.fillStyle = tint;
@@ -49,7 +55,7 @@ export default function Nebula({ scene }: { scene: Scene }) {
         const glow = c.createRadialGradient(x, y, 0, x, y, radius);
         glow.addColorStop(0, tint);
         glow.addColorStop(1, "transparent");
-        c.globalAlpha = .10 * energy;
+        c.globalAlpha = .075 * energy;
         c.fillStyle = glow;
         c.fillRect(x-radius, y-radius, radius*2, radius*2);
         c.fillStyle = tint;
@@ -62,7 +68,7 @@ export default function Nebula({ scene }: { scene: Scene }) {
         let sx = star.x * width + wave * 4 * depth;
         let sy = star.y * height + Math.cos(t * .5 + phase) * 5;
         const dx = sx-x, dy = sy-y;
-        const distance = Math.hypot(dx, dy);
+        const distance = energy < .01 ? radius : Math.hypot(dx, dy);
         const influence = energy * Math.max(0, 1 - distance/radius);
         const size = .65 + depth * 1.2 + influence * 1.15;
         c.globalAlpha = .12 + depth * .25 + wave * .06 + influence * .5;
@@ -141,7 +147,7 @@ export default function Nebula({ scene }: { scene: Scene }) {
     const observer = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
       sync();
-    });
+    }, { rootMargin: `-${document.querySelector("header")?.offsetHeight ?? 0}px 0px 0px` });
     observer.observe(canvas);
     const sizes = new ResizeObserver(() => { if (visible) resize(); });
     sizes.observe(canvas);
@@ -163,5 +169,11 @@ export default function Nebula({ scene }: { scene: Scene }) {
     };
   }, [scene]);
 
-  return <div className="sky" aria-hidden="true"><canvas ref={ref} /></div>;
+  return (
+    <div className="sky" aria-hidden="true">
+      <div className="sky-field">
+        <canvas ref={ref} />
+      </div>
+    </div>
+  );
 }

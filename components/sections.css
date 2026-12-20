@@ -1,8 +1,14 @@
+html {
+  --nav-height: 81px;
+  scroll-padding-top: var(--nav-height);
+}
+@media (max-width: 900px) {
+  html { --nav-height: 69px; }
+}
+
 @media screen and (prefers-reduced-motion: no-preference) {
-  html {
-    --nav-height: 81px;
-    scroll-padding-top: var(--nav-height);
-  }
+  /* Only arm offscreen content after the observer is running. */
+  [data-entering]:not(:focus-within) { opacity: 0; }
 
   .chapter {
     display: grid;
@@ -13,10 +19,6 @@
   .world > .block-section {
     border-bottom: none;
     padding-block: clamp(48px, 7svh, 100px);
-  }
-
-  @media (max-width: 900px) {
-    html { --nav-height: 69px; }
   }
 
   @media (min-width: 701px) {
@@ -44,70 +46,61 @@
   }
 }
 
-/* One stacking context lets the observatory travel between the sky and the
-   text, even across chapter boundaries. Each sky stays inside its chapter. */
+/* Overlap only the skies. Keeping them in one stacking context lets the
+   next sky fade in over the previous one, in either scroll direction. */
 .portfolio-page { isolation: isolate; }
-.satellite {
-  position: fixed;
-  z-index: 0;
-  inset: -250px auto auto -250px;
-  width: 500px;
-  height: 500px;
-  opacity: 0;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .satellite { display: none; }
-}
-@media screen and (prefers-reduced-motion: no-preference) and (max-width: 900px) {
-  #contact.block-section { padding-top: 176px; }
-}
-@media screen and (prefers-reduced-motion: no-preference) and (max-width: 700px) {
-  #projects .heading { flex-direction: column; align-items: start; }
-}
-.hero-chapter > .hero, .world > .wrap { position: relative; z-index: 1; }
-.aurora-background { mask-image: linear-gradient(black 78%, transparent); }
-.hero-chapter { display: grid; grid-template-columns: minmax(0, 1fr); }
-.world {
+.hero-chapter, .world {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
 .world > .wrap, .world > .sky { grid-area: 1 / 1; }
 .sky {
+  --overlap: min(18svh, 180px);
+  --fade: calc(2 * var(--overlap));
   position: sticky;
-  top: var(--nav-height, 81px);
-  height: calc(100dvh - var(--nav-height, 81px));
+  top: var(--nav-height);
+  height: calc(100dvh - var(--nav-height));
   align-self: start;
   z-index: -1;
-  overflow: hidden;
   pointer-events: none;
-  mask-image: linear-gradient(transparent, black 17% 83%, transparent);
+}
+.sky-field {
+  --tail: var(--overlap);
+  position: absolute;
+  inset: calc(-1 * var(--overlap)) 0;
+  background: var(--bg);
+  mask-image: linear-gradient(transparent, #0002 calc(.25 * var(--fade)),
+    #000d calc(.75 * var(--fade)), black var(--fade),
+    black calc(100% - var(--tail)), transparent);
 }
 
-[data-sky="azure"] { --sky: url("/space/azure.webp"); --light: #80beff; }
-[data-sky="midnight"] { --sky: url("/space/midnight.webp"); --light: #96acff; }
-[data-sky="nebula"] { --sky: url("/space/nebula.webp"); --light: #c6a1ff; }
-[data-sky="jade"] { --sky: url("/space/jade.webp"); --light: #6af8dc; }
-[data-sky="iris"] { --sky: url("/space/iris.webp"); --light: #afaaff; }
-[data-sky="twilight"] { --sky: url("/space/twilight.webp"); --light: #acb9ff; }
-.sky::before {
+/* The aurora ends at the hero boundary. The last sky ends at the footer. */
+[data-sky="azure"] .sky { --fade: var(--overlap); }
+[data-sky="twilight"] .sky-field { --tail: 0px; bottom: 0; }
+
+[data-sky="azure"] { --sky: url("/space/azure.webp"); --light: #80beff; --cloud: .38; }
+[data-sky="midnight"] { --sky: url("/space/midnight.webp"); --light: #96acff; --cloud: .34; }
+[data-sky="nebula"] { --sky: url("/space/nebula.webp"); --light: #c6a1ff; --cloud: .41; }
+[data-sky="jade"] { --sky: url("/space/jade.webp"); --light: #78e8df; --cloud: .23; }
+[data-sky="iris"] { --sky: url("/space/iris.webp"); --light: #afaaff; --cloud: .30; }
+[data-sky="twilight"] { --sky: url("/space/twilight.webp"); --light: #b1bcff; --cloud: .38; }
+.sky-field::before {
   content: "";
   position: absolute;
   inset: 0;
   background: var(--sky) left center / cover no-repeat;
-  mask-image: linear-gradient(90deg, black 18%, #0003 65%);
-  opacity: .43;
+  mask-image: linear-gradient(90deg, black 20%, #0003 62%);
+  opacity: var(--cloud);
 }
-[data-sky="nebula"] .sky::before {
+[data-sky="nebula"] .sky-field::before {
   mask-image: linear-gradient(
     90deg,
     black,
     #0003 38% 62%,
     black
   );
-  opacity: 0.34;
 }
-[data-sky="twilight"] .sky::before {
+[data-sky="twilight"] .sky-field::before {
   background-position: right center;
   mask-image: linear-gradient(
     90deg,
@@ -122,25 +115,21 @@
   height: 100%;
   color: var(--light);
 }
-[data-theme="paper"] .sky::before {
+[data-theme="paper"] .sky-field::before {
   filter: invert(1) hue-rotate(180deg) saturate(.78);
-  opacity: .25;
+  opacity: calc(var(--cloud) * .6);
 }
 [data-theme="paper"] .sky canvas { filter: invert(1) hue-rotate(180deg); }
 @media (min-width: 901px) {
   .world .split > h2 {
     align-self: start;
     position: sticky;
-    top: calc(var(--nav-height, 81px) + 8svh);
+    top: calc(var(--nav-height) + 8svh);
   }
 }
 @media (max-width: 900px) {
-  .sky {
-    top: var(--nav-height, 69px);
-    height: calc(100dvh - var(--nav-height, 69px));
-  }
-  .world .sky::before {
-    opacity: .28;
+  .world .sky-field::before {
+    opacity: calc(var(--cloud) * .72);
     mask-image: linear-gradient(180deg, black, #0006 48%, #0009);
   }
   .world :is(h2, h3, p, small, .email) {
@@ -223,6 +212,7 @@ h2 .motion-word {
   transform: scaleX(1);
   transform-origin: left;
 }
+#skills .skill > strong { display: inline-block; }
 #skills .tags span, #projects .controls button {
   transition: transform .3s cubic-bezier(.22,1,.36,1),
     border-color .25s, background .25s, box-shadow .25s, color .25s;
@@ -239,4 +229,5 @@ h2 .motion-word {
 }
 @media (max-width: 700px) {
   #experience .entry, #education .entry { padding-left: 18px; }
+  #projects .heading { flex-direction: column; align-items: start; }
 }
