@@ -860,7 +860,7 @@ body {
   transform: translateX(-50%) scale(1.02);
 
   opacity: var(--aurora-opacity);
-  filter: blur(3px) var(--aurora-grade);
+  filter: var(--aurora-grade);
 }
 
 /* Maintain text readability */
@@ -888,7 +888,6 @@ body {
 @media (max-width: 768px) {
   .aurora-video {
     object-position: center;
-    filter: blur(2px) var(--aurora-grade);
     opacity: calc(var(--aurora-opacity) * .76);
   }
 }

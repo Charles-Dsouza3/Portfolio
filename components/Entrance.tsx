@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { drawOrbit } from "./orbit";
 import "./entrance.css";
+
+export const Entering = createContext(false);
 
 export default function Entrance({ children }: { children: ReactNode }) {
   const [stage, setStage] = useState<"ready" | "launch" | "done">("ready");
@@ -17,12 +19,21 @@ export default function Entrance({ children }: { children: ReactNode }) {
       return;
     }
     if (stage === "launch") {
-      const timer = window.setTimeout(() => {
+      const node = page.current!;
+      function finish(event?: AnimationEvent) {
+        if (event && (event.target !== node || event.animationName !== "expand-portfolio")) return;
         setStage("done");
         page.current!.inert = false;
         page.current?.focus({ preventScroll: true });
-      }, 1850);
-      return () => clearTimeout(timer);
+      }
+      node.addEventListener("animationend", finish);
+      node.addEventListener("animationcancel", finish);
+      const timer = window.setTimeout(finish, 2200);
+      return () => {
+        clearTimeout(timer);
+        node.removeEventListener("animationend", finish);
+        node.removeEventListener("animationcancel", finish);
+      };
     }
     function key(event: KeyboardEvent) {
       if (event.key === "Enter" && !event.isComposing) {
@@ -71,7 +82,7 @@ export default function Entrance({ children }: { children: ReactNode }) {
         </div>
       )}
       <div ref={page} className="portfolio-page" tabIndex={-1}>
-        {children}
+        <Entering.Provider value={stage !== "done"}>{children}</Entering.Provider>
       </div>
     </>
   );

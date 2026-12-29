@@ -20,7 +20,8 @@ export function connectRotation(
   function draw(time: number) {
     if (!visible) return;
     const spinning = !motion.matches && !playback.current;
-    const factor = motion.matches ? 1 : 0.13;
+    const elapsed = last ? Math.min(50, time - last) : 1000 / 60;
+    const factor = motion.matches ? 1 : 1 - Math.pow(.87, elapsed * .06);
     const dx = pitch + hoverY - view.pitch;
     const dy = yaw + hoverX - view.yaw;
     view.pitch += dx * factor;
@@ -30,7 +31,7 @@ export function connectRotation(
     render(view, delta);
     if (spinning || Math.abs(dx) + Math.abs(dy) > 0.001)
       frame = requestAnimationFrame(draw);
-    else frame = 0;
+    else frame = last = 0;
   }
   function wake() {
     if (visible && !frame) frame = requestAnimationFrame(draw);

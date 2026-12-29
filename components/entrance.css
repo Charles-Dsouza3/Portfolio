@@ -56,7 +56,9 @@ html:has(.cd-entrance) { overflow: hidden; }
 @keyframes signal { from { opacity: .72 } to { opacity: 1 } }
 .cd-entrance[data-stage="launch"] span { animation: none; opacity: 0; }
 .cd-entrance[data-stage="launch"] svg {
-  animation: grow-mark 1.14s cubic-bezier(.16,.8,.25,1) both;
+  filter: none;
+  will-change: transform, opacity;
+  animation: grow-mark 1s both;
 }
 .cd-entrance[data-stage="launch"] + .portfolio-page {
   position: relative;
@@ -65,22 +67,23 @@ html:has(.cd-entrance) { overflow: hidden; }
   height: 100dvh;
   overflow: clip;
   transform-origin: center 43%;
-  animation: expand-portfolio 1.75s cubic-bezier(.65,0,.18,1) both;
+  will-change: transform, opacity;
+  animation: expand-portfolio 1s .55s cubic-bezier(.22,.74,.22,1) both;
 }
 .cd-entrance[data-stage="launch"] + .portfolio-page :is(header,.hero .baseline,.intro .label,.intro p,.intro .actions) {
-  animation: enter-hero .58s 1.14s cubic-bezier(.22,.76,.22,1) backwards;
+  animation: enter-hero .54s .93s cubic-bezier(.22,.76,.22,1) backwards;
 }
 .portfolio-page:focus { outline: none; }
 @keyframes grow-mark {
-  0% { transform: scale(1); }
-  28% { transform: scale(.87); }
-  64%,82% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1.48); opacity: 0; }
+  0% { transform: scale(1); animation-timing-function: ease-out; }
+  20% { transform: scale(.94); animation-timing-function: ease-in; }
+  55% { transform: scale(1.42); opacity: 1; animation-timing-function: cubic-bezier(.36,0,.4,1); }
+  100% { transform: scale(4); opacity: 0; }
 }
 @keyframes expand-portfolio {
-  0%,54% { clip-path: inset(43% 50% 57% round 20px); opacity: 0; transform: scale(.78); }
-  59% { clip-path: inset(37% 42% 51% round 14px); opacity: 1; }
-  100% { clip-path: inset(-20% -15% round 0); transform: none; }
+  from { opacity: 0; transform: scale(.35); }
+  45% { opacity: 1; }
+  to { opacity: 1; transform: scale(1); }
 }
 @keyframes enter-hero {
   from { opacity: 0; transform: translateY(18px); }
@@ -94,15 +97,18 @@ html:has(.cd-entrance) { overflow: hidden; }
   html:has(.cd-entrance) { overflow: auto; }
 }
 
-/* The first title reveal starts when the CD aperture reaches the hero. */
+/* The first title reveal starts when the expanding logo reaches the hero. */
 .cd-entrance[data-stage="launch"] + .portfolio-page .hero-name-first,
 .cd-entrance[data-stage="launch"] + .portfolio-page .hero-name-last {
-  animation: name-line .72s 1.02s cubic-bezier(.2,.82,.24,1) backwards;
+  animation: name-line .65s .78s cubic-bezier(.2,.82,.24,1) backwards;
 }
 .cd-entrance[data-stage="launch"] + .portfolio-page .hero-name-last {
-  animation-delay: 1.11s;
+  animation-delay: .87s;
 }
 @keyframes name-line {
   from { opacity: 0; transform: translateY(105%) rotate(3deg); }
   to { opacity: 1; transform: none; }
 }
+
+/* The header sits over a solid background until scrolling is unlocked. */
+.cd-entrance + .portfolio-page header { backdrop-filter: none; }

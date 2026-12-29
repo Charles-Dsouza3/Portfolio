@@ -58,12 +58,12 @@ export default function StarFallback({ paused }: { paused: boolean }) {
     function draw(time: number) {
       if (!visible) return;
       if (!paused && !reduced.matches) frame = requestAnimationFrame(draw);
-      if (time && time - last < 16) return;
+      const delta = last ? Math.min(40, time - last) : 0;
       if (!paused && !reduced.matches)
-        phase.current += Math.min(40, time - last) * 0.009;
+        phase.current += delta * 0.009;
       last = time;
       const t = phase.current;
-      tilt += (target - tilt) * 0.075;
+      tilt += (target - tilt) * (1 - Math.pow(.925, delta * .06));
       ctx.setTransform(el.width / 1000, 0, 0, el.height / 1000, 0, 0);
       ctx.clearRect(0, 0, 1000, 1000);
       ctx.drawImage(sky, 0, 0, 1000, 1000);

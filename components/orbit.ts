@@ -36,7 +36,7 @@ function landscape() {
 }
 
 export function drawOrbit(canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) return () => {};
   const tile = landscape();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -45,6 +45,10 @@ export function drawOrbit(canvas: HTMLCanvasElement) {
     depth: Math.random()**3, phase: Math.random()*6.28, spark: 0,
   }));
   let w=0, h=0, frame=0, last=0;
+  const backdrop = document.createElement("canvas");
+  const band = document.createElement("canvas");
+  const strip = band.getContext("2d")!;
+  let bandOffset = -1;
   let px=-Infinity, py=-Infinity, flare=0, release=0;
   function glow(cx:number, cy:number, rx:number, ry:number, color:string) {
     ctx!.save();
@@ -59,20 +63,18 @@ export function drawOrbit(canvas: HTMLCanvasElement) {
   }
   function render(ms:number) {
     if (!motion.matches) frame=requestAnimationFrame(render);
-    if (ms && ms-last<30) return;
+    const steps = last ? Math.min(50, ms-last) * .03 : 1;
     last=ms;
     const t=motion.matches?0:ms/1000;
     const unit=Math.min(w,h);
     const sunX=w*.51, sunY=h*.137;
     const distance=Math.hypot(px-sunX,py-sunY);
     const heat=Math.min(1,Math.max(0,2-distance/Math.max(24,unit*.04)));
-    flare+=(heat-flare)*(heat>flare?.32:.14);
+    flare+=(heat-flare)*(1-Math.pow(heat>flare?.68:.86, steps));
     const radius=Math.min(62,Math.max(38,unit*.075));
-    ctx!.fillStyle="#05060b";
-    ctx!.fillRect(0,0,w,h);
-    glow(w*.56,h*.44,w*.68,h*.88,"#172033");
-    glow(w*.36,h*.76,w*.56,h*.62,"#21182099");
+    ctx!.drawImage(backdrop,0,0,w,h);
     ctx!.fillStyle="#deedff";
+    const decay = Math.pow(.86, steps);
     for(const star of stars) {
       const d=star.depth;
       const size=.5+d*1.15;
@@ -80,7 +82,7 @@ export function drawOrbit(canvas: HTMLCanvasElement) {
       const sx=(star.x*w+t*(.4+d))%(w*1.1), sy=star.y*h;
       ctx!.fillRect(sx,sy,size,size);
       const power=Math.max(0,1-((sx-px)**2+(sy-py)**2)/(radius*radius));
-      star.spark=Math.max(power**2,star.spark*.86);
+      star.spark=Math.max(power**2,star.spark*decay);
       if(star.spark>.04){
         const pulse=.78+.22*Math.sin(8*t+star.phase);
         const ray=(6+10*d)*pulse*Math.sqrt(star.spark);
@@ -98,19 +100,28 @@ export function drawOrbit(canvas: HTMLCanvasElement) {
     const length=w*1.32;
     const height=unit*.069;
     // Increase apparent band thickness and bend the rim toward the viewer.
-    const offset=(t*7+128)%2048;
-    for(let i=0;i<1024;i++){
-      const u=i/1024;
-      const thick=height*(.48+u);
-      const top=height*(u-.5)**2*1.35-thick/2;
-      const left=(u-.5)*length;
-      const width=length/1024+.6;
-      ctx!.drawImage(tile,(i*2+offset)%2048,0,2,128,left,top,width,thick);
-      ctx!.fillStyle="#8ec7f578";
-      ctx!.fillRect(left,top,width,1);
-      ctx!.fillStyle="#142238";
-      ctx!.fillRect(left,top+thick,width,2);
+    // Only reproject the cloud band when its source texture moves a pixel.
+    // The orbit rotation and interactive highlights still follow every frame.
+    const offset = Math.floor(t*7+128)%2048;
+    if (offset !== bandOffset) {
+      bandOffset = offset;
+      strip.setTransform(band.width/length,0,0,band.height/(3*height),band.width/2,band.height/2);
+      strip.clearRect(-length/2,-1.5*height,length,3*height);
+      strip.fillStyle="#8ec7f578";
+      for(let i=0;i<1024;i++){
+        const u=i/1024;
+        const thick=height*(.48+u);
+        const top=height*(u-.5)**2*1.35-thick/2;
+        const left=(u-.5)*length;
+        const width=length/1024+.6;
+        strip.drawImage(tile,(i*2+offset)%2048,0,2,128,left,top,width,thick);
+        strip.fillRect(left,top,width,1);
+        strip.fillStyle="#142238";
+        strip.fillRect(left,top+thick,width,2);
+        strip.fillStyle="#8ec7f578";
+      }
     }
+    ctx!.drawImage(band,-length/2,-height*1.5,length,height*3);
     ctx!.restore();
     ctx!.globalCompositeOperation="lighter";
     glow(sunX,sunY,unit*.21,unit*.19,"#3f65996b");
@@ -149,12 +160,22 @@ export function drawOrbit(canvas: HTMLCanvasElement) {
   }
   function resize(){
     cancelAnimationFrame(frame);
-    const ratio=Math.min(devicePixelRatio,2);
+    bandOffset = -1;
     w=canvas.clientWidth;
     h=canvas.clientHeight;
+    const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(1_600_000 / (w*h)));
+    band.width = Math.ceil(w*1.32*ratio);
+    band.height = Math.ceil(Math.min(w,h)*.069*3*ratio);
     canvas.width=w*ratio;
     canvas.height=h*ratio;
     ctx!.setTransform(ratio,0,0,ratio,0,0);
+    ctx!.fillStyle="#05060b";
+    ctx!.fillRect(0,0,w,h);
+    glow(w*.56,h*.44,w*.68,h*.88,"#172033");
+    glow(w*.36,h*.76,w*.56,h*.62,"#21182099");
+    backdrop.width = canvas.width;
+    backdrop.height = canvas.height;
+    backdrop.getContext("2d")!.drawImage(canvas,0,0);
     render(0);
   }
   function clear(){

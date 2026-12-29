@@ -37,9 +37,6 @@ export default function Nebula({ scene }: { scene: Scene }) {
 
     function draw(time: number) {
       frame = requestAnimationFrame(draw);
-      // Keep ambient drift quiet. Track touch and pointer motion at the
-      // screen's refresh rate, with the same response on 60 and 120 Hz.
-      if (!active && energy < .01 && time - last < 40) return;
       const elapsed = Math.min(50, time - last);
       last = time;
       const t = time / 1000;

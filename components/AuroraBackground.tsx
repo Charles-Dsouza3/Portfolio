@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Entering } from "./Entrance";
+import { useContext, useEffect, useRef } from "react";
 
 export default function AuroraBackground() {
+  const entering = useContext(Entering);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const video = videoRef.current;
 
-    if (!video) return;
+    if (!video || entering) return;
 
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -56,7 +58,7 @@ export default function AuroraBackground() {
 
       video.pause();
     };
-  }, []);
+  }, [entering]);
 
   return (
     <div className="aurora-background" aria-hidden="true">
@@ -66,7 +68,7 @@ export default function AuroraBackground() {
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
         disablePictureInPicture
         tabIndex={-1}
       >
